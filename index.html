@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>রুকইয়াহ শরইয়াহ হেলিং সেন্টার</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hero">
+  <img class="hero-bg" data-img="hero_image" hidden alt="">
+  <div class="hero-in">
+    <img class="logo" data-img="logo_url" hidden alt="লোগো">
+    <h1 data-text="site_name">রুকইয়াহ শরইয়াহ হেলিং সেন্টার</h1>
+    <p data-text="hero_tagline"></p>
+    <div class="btns">
+      <a class="btn fill" href="courses.html" data-text="cta_course"></a>
+      <a class="btn" href="appointments.html" data-text="cta_treatment"></a>
+    </div>
+  </div>
+</header>
+
+<section class="blk rv" data-show-if="intro_text" hidden>
+  <h2 data-text="intro_title"></h2><p class="pre" data-text="intro_text"></p>
+</section>
+
+<section class="blk rv" id="services" hidden>
+  <h2>আমাদের সেবাসমূহ</h2><div class="grid" id="svc-grid"></div>
+</section>
+
+<section class="blk rv" data-show-if="instructor_bio" hidden>
+  <div class="inst">
+    <img data-img="instructor_image" hidden alt="">
+    <div><h2 data-text="instructor_name" style="text-align:left"></h2><p class="pre" data-text="instructor_bio"></p></div>
+  </div>
+</section>
+
+<section class="blk contact rv" data-show-if="phone,whatsapp,address" hidden>
+  <h2>যোগাযোগ</h2>
+  <p class="pre" data-text="address"></p><p id="phone-line"></p>
+  <div class="btns">
+    <a class="btn fill" id="wa" hidden>WhatsApp</a><a class="btn" id="map" hidden>মানচিত্র</a>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
