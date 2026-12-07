@@ -32,3 +32,9 @@ h2{color:var(--brand);font-size:2rem}h2::after{content:"";display:block;width:60
 .adm .thumb{height:64px;border-radius:8px;margin-right:10px;vertical-align:middle}
 .adm button{margin-top:18px;background:var(--brand);color:#fff;border:0;padding:10px 26px;border-radius:8px;font:inherit;cursor:pointer}
 #msg{margin-top:12px}
+nav.top{display:flex;gap:16px;padding:14px 24px;background:var(--brand)}nav.top a{color:var(--cream);text-decoration:none}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:10px 0;border-top:1px solid #eee}
+.wrap .card{margin-bottom:18px}.wrap input,.wrap select,.wrap textarea{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #bbb;border-radius:8px;font:inherit}
+.wrap button,.btn-s{background:var(--brand);color:#fff;border:0;padding:8px 18px;border-radius:8px;font:inherit;cursor:pointer}
+.err{color:#b00020}table{width:100%;border-collapse:collapse;font-size:.95rem}td,th{padding:8px;border-top:1px solid #ddd;text-align:left;vertical-align:top}
+dialog{border:0;border-radius:16px;padding:24px;max-width:420px;width:92%}
