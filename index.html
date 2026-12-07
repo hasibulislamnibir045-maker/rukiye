@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<nav class="top sticky"><a href="index.html">হোম</a><a href="courses.html">কোর্স</a><a href="appointments.html">চিকিৎসাসেবা</a><a href="verify.html">সার্টিফিকেট যাচাই</a><a href="dashboard.html">আমার ড্যাশবোর্ড</a></nav>
 <header class="hero">
   <img class="hero-bg" data-img="hero_image" hidden alt="">
   <div class="hero-in">
@@ -21,6 +22,12 @@
   </div>
 </header>
 
+<section class="blk rv"><h2>কীভাবে কোর্সে ভর্তি হবেন</h2><div class="steps">
+<div class="step"><i>১</i><b>অ্যাকাউন্ট খুলুন</b><p>নাম, মোবাইল ও ইমেইল দিন।</p></div>
+<div class="step"><i>২</i><b>ব্যাচ বেছে আবেদন করুন</b><p>পেমেন্টের তথ্যসহ ফর্ম জমা দিন।</p></div>
+<div class="step"><i>৩</i><b>অনুমোদনের অপেক্ষা</b><p>যাচাই শেষে আপনার ভর্তি অনুমোদিত হবে।</p></div>
+<div class="step"><i>৪</i><b>ক্লাস ও সার্টিফিকেট</b><p>Zoom ক্লাস, রেকর্ডিং ও কোর্স শেষে সনদ।</p></div></div></section>
+<section class="blk rv" id="feat" hidden><div class="feat"><h2 style="color:var(--gold);text-align:left">বিশেষ প্রশিক্ষণ কোর্স</h2><h3 id="ft"></h3><p class="pre" id="fd"></p><p id="fm"></p><a class="btn fill" href="courses.html">বিস্তারিত ও ভর্তি</a></div></section>
 <section class="blk rv" data-show-if="intro_text" hidden>
   <h2 data-text="intro_title"></h2><p class="pre" data-text="intro_text"></p>
 </section>
@@ -44,7 +51,8 @@
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<footer><span data-text="site_name"></span> · <a href="verify.html">সার্টিফিকেট যাচাই</a> · <a href="login.html">লগইন</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/home.js"></script>
 </body>
