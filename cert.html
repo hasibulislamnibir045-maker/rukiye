@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>সার্টিফিকেট</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
+<nav class="top"><a href="dashboard.html">← ড্যাশবোর্ড</a></nav>
+<div class="cert" id="c" hidden><p id="org" style="color:var(--gold);font-weight:700"></p><h1>সনদপত্র</h1><p>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে</p><div class="nm" id="nm"></div>
+ <p>সফলভাবে <b id="cn"></b> সম্পন্ন করেছেন।</p><p>প্রদানের তারিখ: <span id="dt"></span> · সনদ নম্বর: <b id="cd"></b></p>
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:30px;gap:12px"><div id="qr"></div><div><img id="sg" hidden style="height:60px"><div style="border-top:1px solid #333;padding-top:4px"><b id="sn"></b><br><small id="st"></small></div></div></div></div>
+<p id="no" class="err" style="text-align:center" hidden>সার্টিফিকেট পাওয়া যায়নি।</p>
+<p class="noprint" style="text-align:center"><button onclick="print()" style="background:var(--brand);color:#fff;border:0;padding:10px 24px;border-radius:8px;font:inherit">প্রিন্ট / PDF</button></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><script src="js/config.js"></script>
+<script>(async()=>{const $=i=>document.getElementById(i),code=(new URLSearchParams(location.search).get('code')||'').toUpperCase();
+const {data}=await sb.rpc('verify_certificate',{p_code:code});if(!data?.length)return $('no').hidden=false;
+const {data:S}=await sb.from('site_settings').select('key,value');const s=Object.fromEntries((S||[]).map(r=>[r.key,r.value||'']));const d=data[0];
+$('org').textContent=s.site_name||'';$('nm').textContent=d.student_name||'';$('cn').textContent=d.course_title;$('dt').textContent=d.issued_on;$('cd').textContent=code;
+$('sn').textContent=s.cert_signer_name||'';$('st').textContent=s.cert_signer_title||'';if(s.cert_signature){$('sg').src=s.cert_signature;$('sg').hidden=false}
+new QRCode($('qr'),{text:new URL('verify.html?code='+code,location.href).href,width:96,height:96});$('c').hidden=false})();</script></body></html>
