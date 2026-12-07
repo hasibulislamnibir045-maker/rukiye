@@ -1,0 +1,28 @@
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const ST = { pending: 'অনুমোদনের অপেক্ষায়', approved: 'চলমান', rejected: 'বাতিল', completed: 'সম্পন্ন' };
+$('out').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; };
+(async () => {
+  const user = (await sb.auth.getUser()).data.user;
+  if (!user) return location.href = 'login.html?next=dashboard.html';
+  const { data: p } = await sb.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
+  if (p?.full_name) $('hi').textContent = 'আসসালামু আলাইকুম, ' + p.full_name;
+  const { data: en } = await sb.from('enrollments').select('*').eq('user_id', user.id);
+  if (!en?.length) return $('list').append(el('p', null, 'আপনি এখনো কোনো কোর্সে আবেদন করেননি।'));
+  const [{ data: courses }, { data: lessons }, { data: prog }] = await Promise.all([
+    sb.from('courses').select('id,title'), sb.from('lessons').select('id,course_id'), sb.from('lesson_progress').select('lesson_id').eq('user_id', user.id)]);
+  const done = new Set((prog || []).map(x => x.lesson_id));
+  en.forEach(e => {
+    const c = (courses || []).find(x => x.id === e.course_id) || {}, ls = (lessons || []).filter(l => l.course_id === e.course_id);
+    const n = ls.filter(l => done.has(l.id)).length, card = el('div', 'card');
+    card.append(el('h3', null, c.title || 'কোর্স'), el('p', null, 'অবস্থা: ' + ST[e.status]));
+    if (['approved', 'completed'].includes(e.status)) {
+      const bar = el('div', 'bar'), f = el('div'); f.style.width = ls.length ? n / ls.length * 100 + '%' : '0'; bar.append(f);
+      const go = el('a', 'btn fill', 'ক্লাসে যান'); go.href = 'learn.html?course=' + e.course_id; go.style.display = 'inline-block'; go.style.color = 'var(--brand)';
+      card.append(el('p', null, `অগ্রগতি: ${n} / ${ls.length || 25}`), bar, go);
+    }
+    $('list').append(card);
+  });
+  const { data: cs } = await sb.from('certificates').select('code,issued_on').in('enrollment_id', en.map(x => x.id));
+  if (cs?.length) { $('certs').innerHTML = ''; cs.forEach(c => { const a = el('a', 'btn fill', 'সার্টিফিকেট দেখুন — ' + c.code); a.href = 'cert.html?code=' + c.code; a.style.cssText = 'display:inline-block;margin:4px;color:var(--brand)'; $('certs').append(a); }); }
+})();
