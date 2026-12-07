@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>রিভিউ ভিডিও ব্যবস্থাপনা</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav class="top"><a href="admin.html">ওয়েবসাইট</a><a href="admin-courses.html">কোর্স ও ভর্তি</a><a href="admin-videos.html">রিভিউ ভিডিও</a></nav>
+<div class="wrap">
+  <div class="card"><h3>নতুন রিভিউ ভিডিও যোগ করুন</h3>
+    <form id="vf">
+      <label>কোথায় দেখাবে?</label>
+      <select id="vk">
+        <option value="strip">রিভিউ ভিডিও স্ট্রিপ (চলন্ত লাইন)</option>
+        <option value="student">শিক্ষার্থীদের রিভিউ ভিডিও (নিচের grid)</option>
+      </select>
+      <input id="vt" placeholder="ভিডিওর শিরোনাম" required>
+      <input id="vn" placeholder="রিভিউদাতার নাম (ঐচ্ছিক)">
+      <input id="vd" placeholder="পরিচয় (যেমন: শিক্ষার্থী, ব্যাচ ০১) (ঐচ্ছিক)">
+      <input id="vq" placeholder="সংক্ষিপ্ত কথা (ঐচ্ছিক)">
+      <input id="vu" placeholder="ভিডিও লিংক (YouTube / Drive / mp4) https://..." required>
+      <input id="vth" placeholder="থাম্বনেইল লিংক (ঐচ্ছিক — না দিলে YouTube থাম্বনেইল নেবে)">
+      <input id="vo" type="number" placeholder="ক্রম (ছোট সংখ্যা আগে দেখাবে)">
+      <button>যোগ করুন</button>
+    </form>
+  </div>
+  <div class="card"><h3>বর্তমান ভিডিওসমূহ</h3><div id="list"></div></div>
+  <p id="msg" class="err"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/admin-videos.js"></script>
+</body>
+</html>
