@@ -23,6 +23,15 @@
     document.getElementById('services').hidden = false;
   }
 
+
+  const { data: fc } = await sb.from('courses').select('*').eq('is_published', true).order('created_at').limit(1);
+  if (fc && fc[0]) {
+    const c = fc[0], { data: bs } = await sb.from('batches').select('name,starts_on').eq('course_id', c.id).order('starts_on').limit(1);
+    document.getElementById('ft').textContent = c.title; document.getElementById('fd').textContent = c.description || '';
+    document.getElementById('fm').textContent = `${c.duration_days} দিন · ফি ৳${c.fee_bdt}` + (bs && bs[0] ? ` · পরবর্তী ব্যাচ: ${bs[0].name}${bs[0].starts_on ? ' (' + bs[0].starts_on + ')' : ''}` : '');
+    document.getElementById('feat').hidden = false;
+  }
+
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: .12 });
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
 })();
