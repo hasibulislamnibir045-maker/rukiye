@@ -57,7 +57,25 @@ alter table testimonials add column if not exists course_name text;
 alter table knowledge_items add column if not exists image_url text;
 alter table knowledge_items add column if not exists pdf_url text;
 
--- অ্যাপয়েন্টমেন্ট: সবাই আবেদন করতে পারবে, কিন্তু নিজে অনুমোদন বা অন্যের নামে দিতে পারবে না
+-- অ্যাপয়েন্টমেন্ট: টেবিলটি আগে থেকেই ভিন্ন গঠনে আছে, তাই প্রয়োজনীয় কলাম যোগ করা হচ্ছে
+alter table appointments add column if not exists full_name text;
+alter table appointments add column if not exists phone text;
+alter table appointments add column if not exists email text;
+alter table appointments add column if not exists service_title text;
+alter table appointments add column if not exists preferred_date date;
+alter table appointments add column if not exists preferred_time text;
+alter table appointments add column if not exists notes text;
+alter table appointments add column if not exists admin_note text;
+alter table appointments alter column scheduled_at drop not null;  -- আবেদনের সময় এখনো সময় ঠিক হয় না
+alter table appointments alter column user_id drop not null;       -- লগইন ছাড়াও আবেদন করা যাবে
+alter table appointments alter column status set default 'pending';
+alter table appointments enable row level security;
+
+-- রোগীর তথ্য দেখবে শুধু রোগী নিজে, treatment_manager ও super_admin (content_manager নয়)
+drop policy if exists "appointments own read" on appointments;
+create policy "appointments own read" on appointments for select using (user_id = auth.uid() or has_role('treatment_manager'));
+drop policy if exists "appointments admin update" on appointments;
+create policy "appointments admin update" on appointments for update using (has_role('treatment_manager')) with check (has_role('treatment_manager'));
 drop policy if exists "appointments insert" on appointments;
 create policy "appointments insert" on appointments for insert
   with check (status = 'pending' and admin_note is null and (user_id is null or user_id = auth.uid()));
