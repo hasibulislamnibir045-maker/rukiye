@@ -35,7 +35,7 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
   }
 
   /* ---- testimonials (two systems) ---- */
-  const { data: tst } = await sb.from('testimonials').select('*').order('sort_order');
+  const { data: tst } = await sb.from('testimonials').select('*').eq('is_approved', true).eq('is_active', true).order('sort_order');
   if (tst?.length) {
     const build = (kind, box) => {
       const rows = tst.filter(t => t.kind === kind);
@@ -70,7 +70,11 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
   if (rvs?.length) {
     if (s.review_strip_title) $('rv-title').textContent = s.review_strip_title;
     const track = el('div', 'v-track');
-    [...rvs, ...rvs].forEach(v => track.append(videoCard(v)));
+    // few videos: no loop, no duplicates
+    const loop = rvs.length > 3;
+    if (!loop) track.classList.add('still');
+    rvs.forEach(v => track.append(videoCard(v)));
+    if (loop) rvs.forEach(v => { const c = videoCard(v); c.classList.add('dup'); c.tabIndex = -1; c.setAttribute('aria-hidden', 'true'); track.append(c); });
     $('rv-strip').append(track);
     $('sec-rv').hidden = false;
   }
@@ -131,6 +135,8 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
     const src = videoThumb(s.campaign_video_url);
     if (src) { const i = document.createElement('img'); i.src = src; i.alt = ''; play.append(i); }
     play.onclick = () => { inner.innerHTML = ''; inner.append(embedNode(s.campaign_video_url, true)); };
+    play.tabIndex = 0; play.setAttribute('role', 'button'); play.setAttribute('aria-label', 'ভিডিও চালান');
+    play.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play.click(); } };
     inner.append(play); box.append(inner);
     $('sec-cv').hidden = false;
   }
