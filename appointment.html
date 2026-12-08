@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অ্যাপয়েন্টমেন্ট — রুকইয়াহ শরইয়াহ হেলিং সেন্টার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+<header class="nav-wrap"><nav class="nav">
+  <a class="brand" href="index.html">রুকইয়াহ শরইয়াহ হেলিং সেন্টার</a>
+  <div class="mini-links"><a href="index.html">হোম</a><a href="courses.html">কোর্স</a><a href="knowledge.html">লাইব্রেরি</a></div>
+</nav></header>
+<main class="wrap page">
+<h1>অ্যাপয়েন্টমেন্ট নিন</h1>
+<p>ফর্মটি পূরণ করুন। আমরা ফোনে যোগাযোগ করে সময় নিশ্চিত করব। আবেদনের অবস্থা অনলাইনে দেখতে চাইলে আগে <a href="login.html?next=appointment.html">লগইন করুন</a>।</p>
+<form id="f" class="card form">
+  <label for="n">পূর্ণ নাম</label><input id="n" required autocomplete="name">
+  <label for="p">মোবাইল নম্বর</label><input id="p" type="tel" required autocomplete="tel">
+  <label for="m">ইমেইল (ঐচ্ছিক)</label><input id="m" type="email" autocomplete="email">
+  <label for="s">কোন সেবা?</label><input id="s">
+  <label for="d">পছন্দের তারিখ</label><input id="d" type="date">
+  <label for="t">পছন্দের সময়</label><select id="t"><option value="">যেকোনো সময়</option><option>সকাল</option><option>দুপুর</option><option>বিকাল</option><option>রাত</option></select>
+  <label for="o">সমস্যা বা প্রশ্ন (সংক্ষেপে)</label><textarea id="o" rows="4"></textarea>
+  <button class="btn fill">আবেদন পাঠান</button>
+  <p id="msg" role="status"></p>
+</form>
+</main>
+<footer><div class="wrap foot-links"><a href="index.html">হোম</a><a href="privacy.html">প্রাইভেসি পলিসি</a><a href="terms.html">শর্তাবলি</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/appointment.js"></script>
+</body>
+</html>

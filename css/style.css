@@ -1,4 +1,4 @@
-:root{--brand:#064E3B;--teal:#0F766E;--gold:#C6A15B;--cream:#F8F5EC;--ink:#202A25}
+:root{--brand:#064E3B;--teal:#0F766E;--gold:#D6AD55;--cream:#F8F3E8;--ink:#202A25}
 *{box-sizing:border-box;margin:0}
 body{font-family:'Hind Siliguri',sans-serif;background:var(--cream);color:var(--ink);line-height:1.7}
 img{max-width:100%}[hidden]{display:none!important}

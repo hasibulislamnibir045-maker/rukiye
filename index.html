@@ -22,55 +22,77 @@
       <a href="index.html">হোম</a>
       <a href="#about">আমাদের সম্পর্কে</a>
       <a href="#services">রুকইয়াহ সেবা</a>
+      <a href="appointment.html">চিকিৎসা ও পরামর্শ</a>
       <a href="courses.html">প্রশিক্ষণ কোর্স</a>
       <a href="knowledge.html">ইসলামিক লাইব্রেরি</a>
-      <a href="#blog">ব্লগ</a>
+      <a href="blog.html">ব্লগ</a>
       <a href="#contact">যোগাযোগ</a>
+      <a href="login.html">লগইন</a>
       <a class="nav-cta" href="dashboard.html">আমার ড্যাশবোর্ড</a>
     </div>
   </nav>
 </header>
 
-<section class="hero">
+<section class="hero" id="hero">
   <img class="hero-bg-img" hidden alt="">
   <div class="hero-pattern" aria-hidden="true"></div>
   <div class="hero-in">
     <div class="hero-left">
       <p class="bismillah" lang="ar">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+      <p class="ayah-tr" id="ayah-tr" hidden></p>
       <h1 data-text="hero_title">কুরআন ও সুন্নাহর আলোকে শাফিয় ইলাজ ও শিক্ষা</h1>
       <p class="hero-sub" data-text="hero_tagline"></p>
       <div class="btns">
-        <a class="btn fill" href="courses.html" data-text="cta_course"></a>
-        <a class="btn js-wa" href="#contact" data-text="cta_treatment"></a>
+        <a class="btn fill" href="courses.html" data-text="cta_course">কোর্সে ভর্তি হন</a>
+        <a class="btn" href="appointment.html" data-text="cta_treatment">চিকিৎসা অ্যাপয়েন্টমেন্ট নিন</a>
       </div>
       <div class="trust"><span>✓ কুরআন-সুন্নাহভিত্তিক</span><span>✓ অভিজ্ঞ রাকি</span><span>✓ অনলাইন ক্লাস</span></div>
     </div>
     <div class="hero-right"><div class="arch"><div class="arch-fallback" aria-hidden="true"><span class="ar" lang="ar">شِفَاء</span><small>কুরআনে রয়েছে শিফা</small></div><img data-img="instructor_image" hidden alt="রাকি"></div></div>
   </div>
+  <div class="dots" id="dots"></div>
 </section>
 
-<section class="blk cv-sec" id="sec-cv" hidden>
+<main id="main">
+<section data-sec="campaign_video" class="blk cv-sec" id="sec-cv" hidden>
   <div class="wrap">
     <div class="sec-head"><span class="orn">❖ ❖ ❖</span><h2 id="cv-title">আমাদের সম্পর্কে জানুন</h2><p id="cv-desc"></p></div>
     <div id="cv-box" class="cv-box"></div>
   </div>
 </section>
 
-<section class="blk rv" id="about" data-show-if="intro_text" hidden>
+<section data-sec="library" class="blk rv alt" id="knowledge">
+  <div class="wrap">
+    <div class="sec-head"><span class="orn">❖ ❖ ❖</span><h2>ইসলামিক লাইব্রেরি</h2></div>
+    <div class="grid know-grid">
+      <a class="know card" href="knowledge.html?cat=ayat"><span class="ar" lang="ar">آيَة</span><b>আয়াত</b><small>কুরআনের আয়াত</small></a>
+      <a class="know card" href="knowledge.html?cat=ruqyah"><span class="ar" lang="ar">رُقْيَة</span><b>রুকইয়াহ</b><small>রুকইয়াহ বিষয়ক</small></a>
+      <a class="know card" href="knowledge.html?cat=hijama"><span class="ar" lang="ar">حِجَامَة</span><b>হিজামা</b><small>হিজামার তথ্য</small></a>
+      <a class="know card" href="knowledge.html?cat=protection"><span class="ar" lang="ar">حِمَايَة</span><b>সুরক্ষার আমল</b><small>দৈনন্দিন আমল</small></a>
+      <a class="know card" href="knowledge.html?cat=audio"><span class="ar" lang="ar">صَوْت</span><b>অডিও</b><small>ইসলামিক অডিও</small></a>
+      <a class="know card" href="knowledge.html?cat=masail"><span class="ar" lang="ar">مَسَائِل</span><b>মাসআলা</b><small>প্রশ্ন ও উত্তর</small></a>
+      <a class="know card" href="knowledge.html?cat=dua"><span class="ar" lang="ar">دُعَاء</span><b>মাসনুন দোয়া</b><small>প্রয়োজনীয় দোয়া</small></a>
+      <a class="know card" href="knowledge.html?cat=misc"><span class="ar" lang="ar">مُتَفَرِّقَات</span><b>বিবিধ</b><small>অন্যান্য বিষয়</small></a>
+    </div>
+  </div>
+</section>
+
+<section data-sec="services" class="blk rv alt" id="services" hidden>
+  <div class="wrap">
+    <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>আমাদের সেবাসমূহ</h2><p>কুরআন ও সহিহ সুন্নাহর আলোকে আমাদের সেবা ও প্রশিক্ষণ কার্যক্রম।</p></div>
+    <div class="grid c3" id="svc-grid"></div>
+    <p class="center"><a class="btn fill" href="appointment.html">অ্যাপয়েন্টমেন্ট নিন</a></p>
+  </div>
+</section>
+
+<section data-sec="intro" class="blk rv" id="about" data-show-if="intro_text" hidden>
   <div class="wrap">
     <div class="sec-head"><span class="orn">❖ ❖ ❖</span><h2 data-text="intro_title">আমাদের পরিচিতি</h2></div>
     <p class="pre about-text" data-text="intro_text"></p>
   </div>
 </section>
 
-<section class="blk rv alt" id="services" hidden>
-  <div class="wrap">
-    <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>আমাদের সেবাসমূহ</h2><p>কুরআন ও সহিহ সুন্নাহর আলোকে আমাদের সেবা ও প্রশিক্ষণ কার্যক্রম।</p></div>
-    <div class="grid c3" id="svc-grid"></div>
-  </div>
-</section>
-
-<section class="blk rv" id="raqi" data-show-if="instructor_bio" hidden>
+<section data-sec="raqi" class="blk rv" id="raqi" data-show-if="instructor_bio" hidden>
   <div class="wrap raqi">
     <div class="raqi-photo"><div class="arch"><div class="arch-fallback" aria-hidden="true"><span class="ar" lang="ar">شِفَاء</span><small>কুরআনে রয়েছে শিফা</small></div><img data-img="instructor_image" hidden alt=""></div></div>
     <div class="raqi-info">
@@ -80,9 +102,9 @@
   </div>
 </section>
 
-<section class="blk rv alt" id="testimonials" hidden>
+<section data-sec="testimonials" class="blk rv alt" id="testimonials" hidden>
   <div class="wrap">
-    <div class="sec-head"><span class="orn">❖ ❖ ❖</span><h2>রিভিউ</h2></div>
+    <div class="sec-head"><span class="orn">❖ ❖ ❖</span><h2>শিক্ষার্থী ও রোগীদের অভিজ্ঞতা</h2></div>
     <div class="tabs">
       <button id="tab-patient" class="tab on">রোগীদের অভিজ্ঞতা</button>
       <button id="tab-student" class="tab">শিক্ষার্থীদের অভিজ্ঞতা</button>
@@ -92,14 +114,42 @@
   </div>
 </section>
 
-<section class="blk rv" id="sec-rv" hidden>
+<section data-sec="review_videos" class="blk rv" id="sec-rv" hidden>
   <div class="wrap">
     <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2 id="rv-title">রিভিউ ভিডিও</h2></div>
     <div class="marquee vmarquee" id="rv-strip"></div>
   </div>
 </section>
 
-<section class="blk rv alt" id="sec-courses" hidden>
+<section data-sec="student_videos" class="blk rv" id="sec-stv" hidden>
+  <div class="wrap">
+    <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>শিক্ষার্থীদের রিভিউ ভিডিও</h2></div>
+    <div class="grid c3" id="stv-grid"></div>
+  </div>
+</section>
+
+<section data-sec="blog" class="blk rv" id="blog" hidden>
+  <div class="wrap">
+    <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>সাম্প্রতিক লেখা</h2></div>
+    <div class="grid c3" id="blog-grid"></div>
+    <p class="center"><a class="btn" href="blog.html">সব লেখা পড়ুন →</a></p>
+  </div>
+</section>
+
+<section data-sec="course25" class="blk rv alt" id="sec-c25" hidden>
+  <div class="wrap split">
+    <div class="split-media"><img data-img="course25_image" hidden alt="কোর্সের ছবি"><div class="c25-badge" aria-hidden="true"><b>২৫</b><span>দিনের কোর্স</span></div></div>
+    <div>
+      <h2 data-text="course25_title">২৫ দিনের বিশেষ রুকইয়াহ কোর্স</h2>
+      <p class="pre" data-text="course25_intro"></p>
+      <ul class="ticks" id="c25-topics"></ul>
+      <dl class="facts" id="c25-facts"></dl>
+      <a class="btn fill" href="courses.html">ভর্তি হোন</a>
+    </div>
+  </div>
+</section>
+
+<section data-sec="courses" class="blk rv alt" id="sec-courses" hidden>
   <div class="wrap">
     <div class="sec-head"><span class="orn">❖ ❖ ❖</span><h2>প্রশিক্ষণ কোর্স</h2></div>
     <div class="grid c3" id="course-grid"></div>
@@ -107,70 +157,66 @@
   </div>
 </section>
 
-<section class="blk rv" id="sec-classes" hidden>
+<section data-sec="app" class="blk rv" id="sec-app">
+  <div class="wrap split">
+    <div class="phone" aria-hidden="true"><img data-img="app_image" hidden alt=""><div class="phone-ph"><span class="ar">اِقْرَأْ</span><small>রুকইয়াহ অ্যাপ</small></div></div>
+    <div>
+      <h2>আপনার হাতেই ইসলামিক শিক্ষা ও প্রয়োজনীয় সেবা</h2>
+      <ul class="ticks"><li>ইসলামিক লাইব্রেরি</li><li>রুকইয়াহ গাইড</li><li>কোর্স ও ক্লাস</li><li>চিকিৎসা অ্যাপয়েন্টমেন্ট</li><li>ব্যক্তিগত ড্যাশবোর্ড</li><li>নোটিফিকেশন</li></ul>
+      <a class="btn fill" id="app-btn" hidden>অ্যাপ ডাউনলোড করুন</a>
+      <p class="badge" id="app-soon">অ্যাপ শিগগিরই আসছে ইনশাআল্লাহ</p>
+    </div>
+  </div>
+</section>
+
+<section data-sec="events" class="blk rv alt" id="sec-events" hidden>
+  <div class="wrap"><div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>ইভেন্ট ও ব্যাচ ক্যালেন্ডার</h2></div><div class="stack" id="ev-list"></div></div>
+</section>
+
+<section data-sec="classes" class="blk rv" id="sec-classes" hidden>
   <div class="wrap">
     <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>আসন্ন ক্লাস</h2></div>
     <div id="cls-list" class="stack"></div>
   </div>
 </section>
 
-<section class="blk rv alt" id="knowledge">
-  <div class="wrap">
-    <div class="sec-head"><span class="orn">❖ ❖ ❖</span><h2>ইসলামিক জ্ঞান ভান্ডার</h2><p>আয়াত, দোয়া, রুকইয়াহ, হিজামা ও আমলের বিশ্বস্ত সংগ্রহ।</p></div>
-    <div class="grid know-grid">
-      <a class="know card" href="knowledge.html?cat=ayat"><span class="ar">آيَة</span><b>আয়াত</b></a>
-      <a class="know card" href="knowledge.html?cat=dua"><span class="ar">دُعَاء</span><b>মাসনুন দোয়া</b></a>
-      <a class="know card" href="knowledge.html?cat=protection"><span class="ar">حِمَايَة</span><b>সুরক্ষার আমল</b></a>
-      <a class="know card" href="knowledge.html?cat=audio"><span class="ar">صَوْت</span><b>অডিও শুনুন</b></a>
-    </div>
-    <p class="center"><a class="btn" href="knowledge.html">সম্পূর্ণ লাইব্রেরি →</a></p>
-  </div>
+<section data-sec="faq" class="blk rv" id="sec-faq" hidden>
+  <div class="wrap narrow"><div class="sec-head"><span class="orn">❖ ❖ ❖</span><h2>সাধারণ প্রশ্ন</h2></div><div class="stack" id="faq-list"></div></div>
 </section>
 
-<section class="blk rv" id="blog" hidden>
-  <div class="wrap">
-    <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>সাম্প্রতিক লেখা</h2></div>
-    <div class="grid c3" id="blog-grid"></div>
-  </div>
-</section>
-
-<section class="blk rv" id="sec-stv" hidden>
-  <div class="wrap">
-    <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>শিক্ষার্থীদের রিভিউ ভিডিও</h2></div>
-    <div class="grid c3" id="stv-grid"></div>
-  </div>
-</section>
-
-<section class="cta-band rv" id="contact">
+<section data-sec="cta" class="cta-band rv" id="contact">
   <div class="wrap cta-in">
     <div>
-      <h2>আপনার শারীরিক, মানসিক ও রূহানী শান্তির জন্য আমরা পাশে আছি।</h2>
+      <h2 data-text="marketing_title">আপনার শারীরিক, মানসিক ও আত্মিক প্রশান্তির পথে আমরা আছি।</h2>
+      <p class="cta-text" data-text="marketing_text">কুরআন ও সুন্নাহভিত্তিক শিক্ষা, পরামর্শ এবং রুকইয়াহ সেবার মাধ্যমে জ্ঞান ও সুস্থতার পথে এগিয়ে চলুন।</p>
       <div class="btns">
-        <a class="btn fill" href="courses.html">কোর্সে ভর্তি হোন</a>
-        <a class="btn js-wa" href="#contact">অ্যাপয়েন্টমেন্ট নিন</a>
+        <a class="btn fill" href="courses.html">কোর্সে ভর্তি হন</a>
+        <a class="btn" href="appointment.html">অ্যাপয়েন্টমেন্ট নিন</a>
+        <a class="btn" href="#about" id="cta-about">আমাদের সম্পর্কে জানুন</a>
       </div>
     </div>
     <div class="cta-contact">
       <p id="c-phone"></p><p id="c-addr" class="pre"></p>
-      <a id="c-wa" class="btn" hidden>WhatsApp</a>
+      <a id="c-wa" class="btn js-wa" hidden>WhatsApp</a>
       <a id="c-map" class="btn" hidden>মানচিত্র</a>
     </div>
   </div>
 </section>
+</main>
 
 <footer>
-  <div class="wrap foot-in">
-    <div><b data-text="site_name"></b><p class="small">কুরআন ও সহিহ সুন্নাহভিত্তিক রুকইয়াহ সেবা ও প্রশিক্ষণ কেন্দ্র।</p></div>
-    <div class="foot-links">
-      <a href="index.html">হোম</a><a href="courses.html">কোর্স</a><a href="knowledge.html">লাইব্রেরি</a>
-      <a href="verify.html">সার্টিফিকেট যাচাই</a><a href="privacy.html">প্রাইভেসি পলিসি</a><a href="terms.html">শর্তাবলি</a>
-    </div>
+  <div class="wrap foot-grid">
+    <div><b data-text="site_name">রুকইয়াহ শরইয়াহ হেলিং সেন্টার</b><p class="small" data-text="footer_about">কুরআন ও সহিহ সুন্নাহভিত্তিক রুকইয়াহ সেবা ও প্রশিক্ষণ কেন্দ্র।</p></div>
+    <nav><b>গুরুত্বপূর্ণ লিংক</b><a href="index.html">হোম</a><a href="knowledge.html">লাইব্রেরি</a><a href="blog.html">ব্লগ</a><a href="verify.html">সার্টিফিকেট যাচাই</a><a href="privacy.html">প্রাইভেসি পলিসি</a><a href="terms.html">শর্তাবলি</a></nav>
+    <nav><b>কোর্স ও সেবা</b><a href="courses.html">সব কোর্স</a><a href="appointment.html">অ্যাপয়েন্টমেন্ট</a><a href="patient.html">রোগী পোর্টাল</a><a href="dashboard.html">শিক্ষার্থী ড্যাশবোর্ড</a></nav>
+    <nav><b>যোগাযোগ</b><a href="#contact">ঠিকানা ও ফোন</a><a id="f-fb" hidden target="_blank" rel="noopener">Facebook</a><a id="f-yt" hidden target="_blank" rel="noopener">YouTube</a></nav>
   </div>
-  <p class="copy">© <span id="yr"></span> <span data-text="site_name"></span>. সর্বস্বত্ব সংরক্ষিত।</p>
+  <p class="copy">© <span id="yr"></span> <span data-text="site_name">রুকইয়াহ শরইয়াহ হেলিং সেন্টার</span>। সর্বস্বত্ব সংরক্ষিত।</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
+<script src="js/common.js"></script>
 <script src="js/videos.js"></script>
 <script src="js/home.js"></script>
 </body>
