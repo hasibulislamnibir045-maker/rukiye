@@ -3,11 +3,11 @@ const sections = {
   'অ্যাপয়েন্টমেন্ট আবেদন': {
     table: 'appointments', noAdd: true, noDelete: true, order: 'created_at', newestFirst: true,
     fields: [
-      { k: 'status', label: 'অবস্থা', type: 'select', options: [['pending', 'অপেক্ষায়'], ['approved', 'অনুমোদিত'], ['completed', 'সম্পন্ন'], ['cancelled', 'বাতিল']] },
+      { k: 'status', label: 'অবস্থা', type: 'select', options: [['pending', 'অপেক্ষায়'], ['approved', 'অনুমোদিত'], ['rejected', 'প্রত্যাখ্যাত'], ['completed', 'সম্পন্ন'], ['cancelled', 'বাতিল']] },
       { k: 'admin_note', label: 'রোগীর জন্য নির্দেশনা (রোগী দেখতে পাবেন)', type: 'longtext' },
     ],
-    title: r => `${r.full_name} · ${r.phone} · ${r.status}`,
-    extra: r => [r.service_title, r.preferred_date, r.preferred_time, r.notes].filter(Boolean).join(' · '),
+    title: r => `${r.full_name || 'নাম নেই'} · ${r.phone || '—'} · ${r.status}`,
+    extra: r => [r.service_title, r.preferred_date, r.preferred_time, r.notes || r.patient_message].filter(Boolean).join(' · '),
   },
   'হোমপেজ সেকশন (ক্রম ও দেখানো/লুকানো)': {
     table: 'homepage_sections', flag: 'is_enabled', noAdd: true, noDelete: true,
@@ -34,6 +34,7 @@ const sections = {
       { k: 'details', label: 'বিস্তারিত ও রোগীর নির্দেশনা', type: 'longtext' },
       { k: 'image_url', label: 'ছবি', url: true, upload: 'image/*' },
     ],
+    prepare: (row, editing) => { if (!editing) row.slug = 'service-' + Date.now().toString(36); },
     title: r => r.title, extra: r => r.description || '',
   },
   'ব্লগ': {
