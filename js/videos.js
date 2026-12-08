@@ -52,7 +52,10 @@ function videoCard(v, onclick) {
   const b = document.createElement('b'); b.textContent = v.title || 'রিভিউ ভিডিও';
   meta.append(b);
   if (v.person_name) { const s = document.createElement('small'); s.textContent = v.person_name + (v.designation ? ' · ' + v.designation : ''); meta.append(s); }
+  if (v.quote) { const q = document.createElement('span'); q.className = 'v-quote'; q.textContent = '“' + v.quote + '”'; meta.append(q); }
   card.append(th, meta);
+  card.tabIndex = 0; card.setAttribute('role', 'button');
+  card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } };
   card.onclick = onclick || (() => openVideoModal(v.video_url, v.title));
   return card;
 }
@@ -63,6 +66,7 @@ function openVideoModal(url, title) {
     d = document.createElement('dialog'); d.id = 'vmodal';
     d.innerHTML = '<div class="cv-inner" style="width:min(92vw,860px)"></div><form method="dialog" style="text-align:center;margin-top:10px"><button class="btn-s">বন্ধ করুন</button></form>';
     d.style.cssText = 'border:2px solid #C6A15B;border-radius:18px;padding:14px;background:#064E3B';
+    d.addEventListener('close', () => { d.querySelector('.cv-inner').innerHTML = ''; }); // stop playback
     document.body.append(d);
   }
   const box = d.querySelector('.cv-inner'); box.innerHTML = '';

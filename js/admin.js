@@ -53,9 +53,9 @@ $('login').onsubmit = async e => {
 };
 
 $('save').onclick = async () => {
-  const res = await Promise.all(rows.map(r => sb.from('site_settings').update({ value: r.value }).eq('key', r.key)));
-  const bad = res.find(x => x.error);
-  say(bad ? 'সংরক্ষণ হয়নি (Content Manager অনুমতি আছে?): ' + bad.error.message : 'সংরক্ষণ হয়েছে ✓');
+  const res = await Promise.all(rows.map(r => sb.from('site_settings').update({ value: r.value }).eq('key', r.key).select()));
+  const bad = res.find(x => x.error || !x.data?.length);
+  say(bad ? 'সংরক্ষণ হয়নি (Content Manager অনুমতি আছে?): ' + (bad.error?.message || '') : 'সংরক্ষণ হয়েছে ✓');
 };
 
 start();

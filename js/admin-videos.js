@@ -1,35 +1,22 @@
-const $ = id => document.getElementById(id), say = t => $('msg').textContent = t || '';
-const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
 
-async function ok(p) { const { error } = await p; if (error) { say('হয়নি (অনুমতি আছে?): ' + error.message); return false; } say(''); return true; }
-
-$('vf').onsubmit = async e => {
-  e.preventDefault();
-  const u = $('vu').value.trim();
-  if (!/^https:\/\//.test(u)) return say('লিংক https:// দিয়ে শুরু হতে হবে');
-  if (await ok(sb.from('review_videos').insert({
-    kind: $('vk').value, title: $('vt').value.trim(), person_name: $('vn').value.trim() || null,
-    designation: $('vd').value.trim() || null, quote: $('vq').value.trim() || null,
-    video_url: u, thumb_url: $('vth').value.trim() || null,
-    sort_order: +$('vo').value || 100
-  }))) { e.target.reset(); load(); }
-};
-
-async function load() {
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return location.href = 'login.html?next=admin-videos.html';
-  const { data: rows } = await sb.from('review_videos').select('*').order('kind').order('sort_order');
-  const box = $('list'); box.innerHTML = '';
-  if (!rows?.length) return box.append(el('p', 'এখনো কোনো ভিডিও যোগ করা হয়নি।'));
-  rows.forEach(v => {
-    const r = el('div', 'row');
-    r.append(el('b', (v.kind === 'strip' ? '［স্ট্রিপ］ ' : '［শিক্ষার্থী］ ') + (v.title || '')));
-    r.append(el('span', v.video_url.slice(0, 50)));
-    const t = el('button', v.is_active ? 'লুকান' : 'দেখান', 'btn-s'); t.style.margin = '2px';
-    t.onclick = async () => { if (await ok(sb.from('review_videos').update({ is_active: !v.is_active }).eq('id', v.id))) load(); };
-    const d = el('button', 'মুছুন', 'btn-s'); d.style.margin = '2px';
-    d.onclick = async () => { if (confirm('এই ভিডিও মুছে ফেলবেন?') && await ok(sb.from('review_videos').delete().eq('id', v.id))) load(); };
-    r.append(t, d); box.append(r);
-  });
-}
-load();
+crud({
+  table: 'review_videos', flag: 'is_active',
+  fields: [
+    { k: 'kind', label: 'কোথায় দেখাবে?', type: 'select', options: [['student', 'শিক্ষার্থীদের রিভিউ ভিডিও (হোমপেজের নিচে)'], ['strip', 'রিভিউ ভিডিও স্ট্রিপ (চলন্ত লাইন)']] },
+    { k: 'video_url', label: 'ভিডিও লিংক (YouTube / Drive / mp4)', required: true, url: true },
+    { k: 'title', label: 'শিরোনাম', required: true },
+    { k: 'person_name', label: 'রিভিউদাতার নাম (ঐচ্ছিক)' },
+    { k: 'designation', label: 'পরিচয়, যেমন: শিক্ষার্থী, ব্যাচ ০১ (ঐচ্ছিক)' },
+    { k: 'quote', label: 'সংক্ষিপ্ত কথা (ঐচ্ছিক)' },
+    { k: 'thumb_url', label: 'থাম্বনেইল লিংক (ঐচ্ছিক, YouTube হলে লাগবে না)', url: true },
+    { k: 'sort_order', label: 'ক্রম (ছোট সংখ্যা আগে)', type: 'number', default: 100 },
+  ],
+  title: r => (r.kind === 'strip' ? '[স্ট্রিপ] ' : '[শিক্ষার্থী] ') + r.title,
+  extra: r => r.video_url,
+  onInput: (i, box) => {
+    const src = i.thumb_url.value.trim() || (ytId(i.video_url.value) ? `https://i.ytimg.com/vi/${ytId(i.video_url.value)}/hqdefault.jpg` : '');
+    box.innerHTML = '';
+    if (/^https:\/\//.test(src)) { const img = document.createElement('img'); img.src = src; img.alt = 'প্রিভিউ'; img.style.cssText = 'max-width:240px;border-radius:10px;display:block'; box.append(img); }
+  },
+});

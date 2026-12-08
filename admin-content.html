@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>রিভিউ ও লাইব্রেরি ব্যবস্থাপনা</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav class="top"><a href="admin.html">ওয়েবসাইট</a><a href="admin-courses.html">কোর্স ও ভর্তি</a><a href="admin-lessons.html">ক্লাস</a><a href="admin-certs.html">সার্টিফিকেট</a><a href="admin-videos.html">রিভিউ ভিডিও</a><a href="admin-content.html">রিভিউ ও লাইব্রেরি</a></nav>
+<div class="wrap">
+  <label for="sec">কী যোগ/সম্পাদনা করবেন?</label><select id="sec"></select>
+  <div class="card"><h3 id="ft"></h3><form id="f"></form></div>
+  <div class="card"><h3>বর্তমান তালিকা</h3><div id="list"></div></div>
+  <p id="msg" class="err" role="status"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/admin-crud.js"></script>
+<script src="js/admin-content.js"></script>
+</body>
+</html>
