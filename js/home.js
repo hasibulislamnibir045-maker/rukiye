@@ -63,12 +63,9 @@
     const hasS = build('student', $('t-student'));
     if (hasP || hasS) {
       $('testimonials').hidden = false;
-      if (!hasP) { $('tab-patient').hidden = true; $('t-patient').hidden = true; $('tab-student').classList.add('on'); $('t-student').hidden = false; }
-      if (!hasS) $('tab-student').hidden = true;
+      $('box-patient').hidden = !hasP; $('box-student').hidden = !hasS;
     }
   }
-  $('tab-patient').onclick = () => { $('tab-patient').classList.add('on'); $('tab-student').classList.remove('on'); $('t-patient').hidden = false; $('t-student').hidden = true; };
-  $('tab-student').onclick = () => { $('tab-student').classList.add('on'); $('tab-patient').classList.remove('on'); $('t-student').hidden = false; $('t-patient').hidden = true; };
 
   /* ---- review video strip ---- */
   const { data: rvs } = await sb.from('review_videos').select('*').eq('kind', 'strip').eq('is_active', true).order('sort_order');
@@ -176,6 +173,21 @@ async function extras(s) {
       .forEach(([k, v]) => { if (v) { const d = el('div'); d.append(el('dt', null, k), el('dd', null, v)); $('c25-facts').append(d); } });
     $('sec-c25').hidden = false;
   }
+  const classes = (s.course25_classes || '').split('\n').map(x => x.trim()).filter(Boolean);
+  classes.forEach(x => { const li = el('li'); li.append(icon('play'), el('span', null, x)); $('c25-classes').append(li); });
+  if (classes.length) { $('c25-classbox').hidden = false; $('sec-c25').hidden = false; }
+  if (isLink(s.course25_pdf)) { $('c25-pdf').firstElementChild.href = s.course25_pdf; $('c25-pdf').hidden = false; }
+  if (!s.course25_intro && !s.course25_topics) document.querySelector('.pill').href = 'courses.html';
+
+  /* achievements: only numbers the admin typed in */
+  [1, 2, 3].forEach(i => {
+    if (!s[`stat${i}_value`]) return;
+    const d = el('div'), b = el('b', null, s[`stat${i}_value`]);
+    d.append(icon(['users', 'video', 'star'][i - 1]), b, el('span', null, s[`stat${i}_label`] || ''));
+    $('ach-row').append(d); $('sec-ach').hidden = false; countUp(b);
+  });
+  if (s.email) { const a = $('f-mail'); a.textContent = s.email; a.href = 'mailto:' + s.email; a.hidden = false; }
+  if (isLink(s.telegram_url)) { $('f-tg').href = s.telegram_url; $('f-tg').hidden = false; }
 
   if (isLink(s.app_url)) { $('app-btn').href = s.app_url; $('app-btn').hidden = false; $('app-soon').hidden = true; }
   [['f-fb', s.facebook_url], ['f-yt', s.youtube_url]].forEach(([id, u]) => { if (isLink(u)) { $(id).href = u; $(id).hidden = false; } });
@@ -194,7 +206,7 @@ async function extras(s) {
     if (isLink(e.link_url)) { const a = el('a', 'btn-s', 'বিস্তারিত'); a.href = e.link_url; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
     $('ev-list').append(row);
   });
-  if (events.length) $('sec-events').hidden = false;
+  calendar(await list(sb.from('events').select('*').eq('is_active', true)), await list(sb.from('class_sessions').select('*').neq('status', 'cancelled')), kinds);
 
   const faqs = await list(sb.from('faqs').select('*').eq('is_active', true).order('sort_order'));
   faqs.forEach(f => { const d = el('details', 'faq'); d.append(el('summary', null, f.question), el('p', 'pre', f.answer)); $('faq-list').append(d); });
@@ -235,3 +247,55 @@ function heroSlider(slides) {
   }
   show(0);
 }
+
+function calendar(events, classes, kinds) {
+  const items = [
+    ...events.filter(e => e.starts_at).map(e => ({ at: new Date(e.starts_at), title: e.title, tag: kinds[e.kind], link: e.link_url })),
+    ...classes.map(c => ({ at: new Date(c.starts_at), title: c.title, tag: c.status === 'live' ? 'এখন লাইভ' : 'ক্লাস', link: c.zoom_url, live: c.status === 'live' }))
+  ].sort((a, b) => a.at - b.at);
+  const next = items.find(i => i.live) || items.find(i => i.at >= Date.now() - 36e5);
+  if (next) {
+    $('nx-tag').textContent = next.tag || 'পরবর্তী আয়োজন'; $('nx-title').textContent = next.title;
+    $('nx-when').textContent = next.at.toLocaleString('bn-BD', { dateStyle: 'full', timeStyle: 'short' });
+    if (isLink(next.link)) { const a = $('nx-link'); a.href = next.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'যোগ দিন →'; }
+  }
+  let month = new Date(); month.setDate(1);
+  const draw = () => {
+    const box = $('cal'); box.innerHTML = '';
+    $('cal-title').textContent = month.toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' });
+    ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'].forEach(d => box.append(el('small', null, d)));
+    for (let i = 0; i < month.getDay(); i++) box.append(el('span'));
+    const total = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    for (let d = 1; d <= total; d++) {
+      const day = new Date(month.getFullYear(), month.getMonth(), d).toDateString();
+      const here = items.filter(i => i.at.toDateString() === day);
+      const c = el('span', [day === new Date().toDateString() ? 'today' : '', here.length ? 'has' : ''].join(' ').trim(), d.toLocaleString('bn-BD'));
+      if (here.length) c.title = here.map(i => i.title).join(', ');
+      box.append(c);
+    }
+  };
+  $('cal-prev').onclick = () => { month.setMonth(month.getMonth() - 1); draw(); };
+  $('cal-next').onclick = () => { month.setMonth(month.getMonth() + 1); draw(); };
+  draw();
+}
+
+// 1,000+ style values count up when they scroll into view
+function countUp(node) {
+  const text = node.textContent, m = text.match(/^(\D*)([\d,]+)(.*)$/);
+  if (!m || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const end = +m[2].replace(/,/g, '');
+  new IntersectionObserver((es, io) => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    const t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 1200); node.textContent = k < 1 ? m[1] + Math.round(end * k).toLocaleString('en') + m[3] : text; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }).observe(node);
+}
+
+$('news').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await sb.from('subscribers').insert({ email: $('news-em').value.trim().toLowerCase() }); // no select: visitors cannot read the list
+  $('news-msg').textContent = !error || error.code === '23505' ? 'ধন্যবাদ! আপনি যুক্ত হয়েছেন ✓' : 'এখন যুক্ত করা যাচ্ছে না, পরে চেষ্টা করুন।';
+  if (!error) e.target.reset();
+};

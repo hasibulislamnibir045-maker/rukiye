@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Amiri:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/v3.css">
 </head>
 <body>
 
@@ -16,7 +17,7 @@
 
 <header class="nav-wrap">
   <nav class="nav">
-    <a class="brand" href="index.html"><img id="logo" data-img="logo_url" hidden alt="লোগো"><span data-text="site_name">রুকইয়াহ শরইয়াহ হেলিং সেন্টার</span></a>
+    <a class="brand" href="index.html"><img id="logo" data-img="logo_url" hidden alt="লোগো"><i class="brand-ic" data-ic="book"></i><span data-text="site_name">রুকইয়াহ শরইয়াহ হেলিং সেন্টার</span></a>
     <button class="burger" id="burger" aria-label="মেনু" aria-expanded="false"><span></span><span></span><span></span></button>
     <div class="nav-links" id="nav-links">
       <a href="index.html">হোম</a>
@@ -38,19 +39,24 @@
   <div class="hero-pattern" aria-hidden="true"></div>
   <div class="hero-in">
     <div class="hero-left">
+      <a class="pill" href="#sec-c25">★ বিশেষ ২৫ দিনের কোর্স</a>
       <p class="bismillah" lang="ar">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
       <p class="ayah-tr" id="ayah-tr" hidden></p>
       <h1 data-text="hero_title">কুরআন ও সুন্নাহর আলোকে শাফিয় ইলাজ ও শিক্ষা</h1>
       <p class="hero-sub" data-text="hero_tagline"></p>
+      <ul class="feats">
+        <li><i data-ic="book"></i>বিশেষ ক্লাস</li><li><i data-ic="play"></i>প্র্যাক্টিক্যাল শিক্ষা</li><li><i data-ic="users"></i>সরাসরি সাপোর্ট</li><li><i data-ic="cert"></i>সার্টিফিকেট</li>
+      </ul>
       <div class="btns">
         <a class="btn fill" href="courses.html" data-text="cta_course">কোর্সে ভর্তি হন</a>
         <a class="btn" href="appointment.html" data-text="cta_treatment">চিকিৎসা অ্যাপয়েন্টমেন্ট নিন</a>
       </div>
       <div class="trust"><span>✓ কুরআন-সুন্নাহভিত্তিক</span><span>✓ অভিজ্ঞ রাকি</span><span>✓ অনলাইন ক্লাস</span></div>
     </div>
-    <div class="hero-right"><div class="arch"><div class="arch-fallback" aria-hidden="true"><span class="ar" lang="ar">شِفَاء</span><small>কুরআনে রয়েছে শিফা</small></div><img data-img="instructor_image" hidden alt="রাকি"></div></div>
+    <div class="hero-right"><div class="seal" aria-hidden="true"><b>২৫</b><span>দিনের<br>কোর্স</span></div><div class="arch"><div class="arch-fallback" aria-hidden="true"><span class="ar" lang="ar">شِفَاء</span><small>কুরআনে রয়েছে শিফা</small></div><img data-img="instructor_image" hidden alt="রাকি"></div></div>
   </div>
   <div class="dots" id="dots"></div>
+  <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C240 78 480 78 720 44s480-46 720-4V70H0z"/></svg>
 </section>
 
 <main id="main">
@@ -105,12 +111,10 @@
 <section data-sec="testimonials" class="blk rv alt" id="testimonials" hidden>
   <div class="wrap">
     <div class="sec-head"><span class="orn">❖ ❖ ❖</span><h2>শিক্ষার্থী ও রোগীদের অভিজ্ঞতা</h2></div>
-    <div class="tabs">
-      <button id="tab-patient" class="tab on">রোগীদের অভিজ্ঞতা</button>
-      <button id="tab-student" class="tab">শিক্ষার্থীদের অভিজ্ঞতা</button>
+    <div class="duo">
+      <div class="panel" id="box-student"><h3><i data-ic="users"></i>শিক্ষার্থীদের রিভিউ</h3><div class="t-wrap" id="t-student"></div></div>
+      <div class="panel" id="box-patient"><h3><i data-ic="heart"></i>রোগীদের রিভিউ</h3><div class="t-wrap" id="t-patient"></div></div>
     </div>
-    <div class="t-wrap" id="t-patient"></div>
-    <div class="t-wrap" id="t-student" hidden></div>
   </div>
 </section>
 
@@ -137,14 +141,18 @@
 </section>
 
 <section data-sec="course25" class="blk rv alt" id="sec-c25" hidden>
-  <div class="wrap split">
-    <div class="split-media"><img data-img="course25_image" hidden alt="কোর্সের ছবি"><div class="c25-badge" aria-hidden="true"><b>২৫</b><span>দিনের কোর্স</span></div></div>
-    <div>
-      <h2 data-text="course25_title">২৫ দিনের বিশেষ রুকইয়াহ কোর্স</h2>
-      <p class="pre" data-text="course25_intro"></p>
-      <ul class="ticks" id="c25-topics"></ul>
-      <dl class="facts" id="c25-facts"></dl>
-      <a class="btn fill" href="courses.html">ভর্তি হোন</a>
+  <div class="wrap">
+    <div class="sec-head"><span class="orn">❖ ❖ ❖</span><h2 data-text="course25_title">২৫ দিনের বিশেষ রুকইয়াহ কোর্স</h2><p class="pre" data-text="course25_intro"></p></div>
+    <div class="panels4">
+      <div class="panel"><h3><i data-ic="book"></i>কোর্সের বিস্তারিত</h3><div class="split-media"><img data-img="course25_image" hidden alt="কোর্সের ছবি"></div><ul class="ticks" id="c25-topics"></ul></div>
+      <div class="panel soft"><h3><i data-ic="clock"></i>সময় ও ফি</h3><dl class="facts" id="c25-facts"></dl><a class="btn fill shine" href="courses.html">এখনই ভর্তি হন →</a></div>
+      <div class="panel" id="c25-classbox" hidden><h3><i data-ic="play"></i>কোর্সের ক্লাসসমূহ</h3><ol class="rows" id="c25-classes"></ol><a class="all" href="courses.html">সকল ক্লাস দেখুন →</a></div>
+      <div class="panel"><h3><i data-ic="file"></i>রিসোর্স সেন্টার</h3><ul class="rows">
+        <li id="c25-pdf" hidden><a target="_blank" rel="noopener"><i data-ic="file"></i>কোর্স PDF ডাউনলোড</a></li>
+        <li><a href="knowledge.html?cat=audio"><i data-ic="audio"></i>অডিও লেকচার</a></li>
+        <li><a href="knowledge.html?cat=dua"><i data-ic="heart"></i>দোয়া ও আমল</a></li>
+        <li><a href="knowledge.html?cat=masail"><i data-ic="check"></i>মাসআলা ও প্রশ্নোত্তর</a></li>
+        <li><a href="blog.html"><i data-ic="book"></i>প্রয়োজনীয় লেখা</a></li></ul><a class="all" href="knowledge.html">সব রিসোর্স দেখুন →</a></div>
     </div>
   </div>
 </section>
@@ -169,8 +177,17 @@
   </div>
 </section>
 
-<section data-sec="events" class="blk rv alt" id="sec-events" hidden>
-  <div class="wrap"><div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>ইভেন্ট ও ব্যাচ ক্যালেন্ডার</h2></div><div class="stack" id="ev-list"></div></div>
+<section data-sec="events" class="blk rv alt" id="sec-events">
+  <div class="wrap">
+    <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>ইভেন্ট ও ক্লাস ক্যালেন্ডার</h2></div>
+    <div class="calwrap">
+      <div class="panel"><h3><i data-ic="cal"></i>ক্যালেন্ডার</h3>
+        <div class="cal-nav"><button id="cal-prev" aria-label="আগের মাস">‹</button><b id="cal-title"></b><button id="cal-next" aria-label="পরের মাস">›</button></div>
+        <div class="cal" id="cal"></div></div>
+      <div class="nextcard" id="nextcard"><span class="live"><i></i><span id="nx-tag">পরবর্তী আয়োজন</span></span><h3 id="nx-title">শিগগিরই নতুন সূচি আসবে ইনশাআল্লাহ</h3><p id="nx-when"></p><a class="btn fill shine" id="nx-link" href="courses.html">কোর্স দেখুন →</a></div>
+      <div class="stack" id="ev-list"></div>
+    </div>
+  </div>
 </section>
 
 <section data-sec="classes" class="blk rv" id="sec-classes" hidden>
@@ -178,6 +195,10 @@
     <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>আসন্ন ক্লাস</h2></div>
     <div id="cls-list" class="stack"></div>
   </div>
+</section>
+
+<section data-sec="achievements" class="blk rv" id="sec-ach" hidden>
+  <div class="wrap"><div class="ach"><h2><i data-ic="chart"></i>আমাদের অর্জন</h2><div class="ach-row" id="ach-row"></div><p>“জ্ঞানেই শান্তি, আমলেই সফলতা”</p></div></div>
 </section>
 
 <section data-sec="faq" class="blk rv" id="sec-faq" hidden>
@@ -205,17 +226,22 @@
 </main>
 
 <footer>
+  <div class="wrap news">
+    <div><h3><i data-ic="mail"></i>নিউজলেটার সাবস্ক্রাইব করুন</h3><p>নতুন কোর্স ও আপডেট পেতে ইমেইল দিন</p></div>
+    <form id="news"><input type="email" id="news-em" placeholder="আপনার ইমেইল লিখুন" required aria-label="ইমেইল"><button>পাঠান →</button><p id="news-msg" role="status"></p></form>
+  </div>
   <div class="wrap foot-grid">
     <div><b data-text="site_name">রুকইয়াহ শরইয়াহ হেলিং সেন্টার</b><p class="small" data-text="footer_about">কুরআন ও সহিহ সুন্নাহভিত্তিক রুকইয়াহ সেবা ও প্রশিক্ষণ কেন্দ্র।</p></div>
     <nav><b>গুরুত্বপূর্ণ লিংক</b><a href="index.html">হোম</a><a href="knowledge.html">লাইব্রেরি</a><a href="blog.html">ব্লগ</a><a href="verify.html">সার্টিফিকেট যাচাই</a><a href="privacy.html">প্রাইভেসি পলিসি</a><a href="terms.html">শর্তাবলি</a></nav>
     <nav><b>কোর্স ও সেবা</b><a href="courses.html">সব কোর্স</a><a href="appointment.html">অ্যাপয়েন্টমেন্ট</a><a href="patient.html">রোগী পোর্টাল</a><a href="dashboard.html">শিক্ষার্থী ড্যাশবোর্ড</a></nav>
-    <nav><b>যোগাযোগ</b><a href="#contact">ঠিকানা ও ফোন</a><a id="f-fb" hidden target="_blank" rel="noopener">Facebook</a><a id="f-yt" hidden target="_blank" rel="noopener">YouTube</a></nav>
+    <nav><b>যোগাযোগ</b><a href="#contact">ঠিকানা ও ফোন</a><a id="f-mail" hidden></a><a id="f-tg" hidden target="_blank" rel="noopener">Telegram</a><a id="f-fb" hidden target="_blank" rel="noopener">Facebook</a><a id="f-yt" hidden target="_blank" rel="noopener">YouTube</a></nav>
   </div>
   <p class="copy">© <span id="yr"></span> <span data-text="site_name">রুকইয়াহ শরইয়াহ হেলিং সেন্টার</span>। সর্বস্বত্ব সংরক্ষিত।</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/common.js"></script>
 <script src="js/videos.js"></script>
 <script src="js/home.js"></script>

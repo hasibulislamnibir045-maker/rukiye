@@ -55,3 +55,11 @@ footer{background:#043b2c;color:var(--cream);text-align:center;padding:26px;font
 nav.top{flex-wrap:wrap}
 .wrap label{display:block;font-weight:600}
 .wrap label input[type=checkbox]{width:auto}
+
+/* v3 look for inner pages */
+nav.top{background:linear-gradient(90deg,#03271f,#064E3B);border-bottom:3px solid var(--gold);flex-wrap:wrap;position:sticky;top:0;z-index:20}
+nav.top a{padding:6px 14px;border-radius:99px;transition:.2s}nav.top a:hover{background:rgba(214,173,85,.2)}
+.wrap .card{box-shadow:0 8px 24px rgba(6,78,59,.08);animation:fadeup .5s both}
+@keyframes fadeup{from{opacity:0;transform:translateY(16px)}}
+.wrap input,.wrap select,.wrap textarea{border-radius:12px;font-size:16px}
+.wrap button,.btn-s{border-radius:99px}
