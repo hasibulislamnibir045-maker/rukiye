@@ -1,8 +1,11 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>সার্টিফিকেট যাচাই</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/portal.css"></head><body>
 <nav class="top"><a href="index.html">হোম</a></nav>
-<div class="wrap"><h2 style="text-align:left">সার্টিফিকেট যাচাই</h2><div class="card"><form id="f"><input id="code" placeholder="সনদ নম্বর" required><button>যাচাই করুন</button></form><div id="r"></div></div></div>
+<header class="phero"><small>সনদ</small><h1>সার্টিফিকেট যাচাই</h1><p>সনদ নম্বর লিখে বৈধতা দেখুন।</p></header>
+<div class="wrap"><div class="card"><form id="f"><input id="code" placeholder="সনদ নম্বর" required><button>যাচাই করুন</button></form><div id="r"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="js/config.js"></script>
 <script>const $=i=>document.getElementById(i);async function chk(c){const {data}=await sb.rpc('verify_certificate',{p_code:c.trim()});const r=$('r');r.innerHTML='';const p=document.createElement('p');
 if(data?.length){p.className='ok-b';p.textContent=`✓ বৈধ সনদ — ${data[0].student_name}, ${data[0].course_title}, ${data[0].issued_on}`}else{p.className='bad-b';p.textContent='✗ এই নম্বরের কোনো বৈধ সনদ পাওয়া যায়নি।'}r.append(p)}
-$('f').onsubmit=e=>{e.preventDefault();chk($('code').value)};const q=new URLSearchParams(location.search).get('code');if(q){$('code').value=q;chk(q)}</script></body></html>
+$('f').onsubmit=e=>{e.preventDefault();chk($('code').value)};const q=new URLSearchParams(location.search).get('code');if(q){$('code').value=q;chk(q)}</script><script src="js/icons.js"></script>
+<script src="js/shell.js"></script>
+</body></html>

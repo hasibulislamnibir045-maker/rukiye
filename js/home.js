@@ -241,6 +241,14 @@ async function extras(s) {
     }).sort((a, b) => a.at - b.at).forEach(x => $('main').append(x.node));
   }
 
+  /* header menu managed from admin (only when rows exist) */
+  const menu = await list(sb.from('navigation_menus').select('*').eq('is_active', true).order('sort_order'));
+  const ok = u => /^(https:\/\/|[\w-]+\.html([?#][\w=&%.-]*)?|#[\w-]+)$/.test(u || '');
+  if (menu.some(m => ok(m.url))) {
+    const nav = $('nav-links'), keep = nav.querySelector('.nav-cta');
+    nav.replaceChildren(...menu.filter(m => ok(m.url)).map(m => { const a = el('a', null, m.label); a.href = m.url; return a; }), keep);
+  }
+
   /* hero slider */
   const slides = await list(sb.from('hero_slides').select('*').eq('is_active', true).order('sort_order'));
   if (slides.length) heroSlider(slides);

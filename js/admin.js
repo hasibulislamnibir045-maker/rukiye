@@ -17,10 +17,14 @@ const GROUPS = [
   ['রাকি ও পরিচিতি', k => /^(intro_|instructor_)/.test(k)],
   ['যোগাযোগ ও সোশ্যাল', k => /^(phone|whatsapp|email|address|map_url|facebook|youtube|telegram|footer)/.test(k)],
   ['অর্জন', k => k.startsWith('stat')],
+  ['সার্টিফিকেট', k => k.startsWith('cert_')],
   ['অন্যান্য', () => true]
 ];
 // fields the site understands that may not have a database row yet
-const EXTRA = [{ key: 'course25_video', label: '২৫ দিনের কোর্স: ভিডিও লিংক (YouTube / Drive)', kind: 'text' }];
+const EXTRA = [
+  { key: 'cert_signer_name', label: 'সার্টিফিকেট: স্বাক্ষরকারীর নাম', kind: 'text' },
+  { key: 'cert_signer_title', label: 'সার্টিফিকেট: পদবি', kind: 'text' },
+  { key: 'cert_signature', label: 'সার্টিফিকেট: স্বাক্ষরের ছবি', kind: 'image' },{ key: 'course25_video', label: '২৫ দিনের কোর্স: ভিডিও লিংক (YouTube / Drive)', kind: 'text' }];
 
 function render() {
   const root = $('fields');
