@@ -63,3 +63,10 @@ nav.top a{padding:6px 14px;border-radius:99px;transition:.2s}nav.top a:hover{bac
 @keyframes fadeup{from{opacity:0;transform:translateY(16px)}}
 .wrap input,.wrap select,.wrap textarea{border-radius:12px;font-size:16px}
 .wrap button,.btn-s{border-radius:99px}
+
+/* v4: light header and cards on inner pages */
+body{background:#f6faf7}
+nav.top{background:#fff;border-bottom:1px solid #e1ebe5;box-shadow:0 4px 18px rgba(6,78,59,.06)}
+nav.top a{color:#064E3B;font-weight:600}nav.top a:hover{background:#eaf5ee}
+.wrap h2{text-align:left}.wrap h2::after{margin-left:0}
+.wrap .card{border-radius:20px;border-color:#e1ebe5;border-top:5px solid #0a7a58}

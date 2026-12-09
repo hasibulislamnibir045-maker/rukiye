@@ -3,6 +3,7 @@
   const h = (t, c, ...kids) => { const e = document.createElement(t); if (c) e.className = c; e.append(...kids.filter(k => k != null)); return e; };
   const link = (href, c, ...kids) => { const a = h('a', c, ...kids); a.href = href; return a; };
   const bn = n => Number(n || 0).toLocaleString('bn-BD');
+  const greet = () => { const hr = new Date().getHours(); return hr < 12 ? 'সুপ্রভাত' : hr < 16 ? 'শুভ দুপুর' : hr < 19 ? 'শুভ বিকেল' : 'শুভ সন্ধ্যা'; };
   const failed = [];
   const rows = async (name, q) => { const { data, error } = await q; if (error) failed.push(name); return data || []; };
 
@@ -49,7 +50,7 @@
   const panel = (title, ...kids) => h('div', 'card', h('h3', null, title), ...kids);
 
   box.replaceChildren(...[
-    h('div', 'banner', h('small', null, 'আসসালামু আলাইকুম'), h('h2', null, 'আজকের সারসংক্ষেপ'), h('p', null, 'পুরো ওয়েবসাইট এখান থেকে নিয়ন্ত্রণ করুন।')),
+    h('div', 'banner', h('small', null, new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long' })), h('h2', null, 'আসসালামু আলাইকুম, ' + greet()), h('p', null, 'পুরো ওয়েবসাইট এখান থেকে নিয়ন্ত্রণ করুন।')),
     failed.length ? h('p', 'err', `কিছু তথ্য আনা যায়নি (${failed.join(', ')}). 05 SQL run করা আছে কিনা দেখুন।`) : null,
     h('div', 'quick', link('admin-site.html', 'chip', icon('layout'), 'হোমপেজ সাজান'), link('admin-videos.html', 'chip', icon('video'), 'ভিডিও যোগ'), link('admin-content.html', 'chip', icon('book'), 'লাইব্রেরিতে যোগ'), link('admin-courses.html', 'chip', icon('users'), 'কোর্স ও ব্যাচ')),
     h('div', 'kpis', ...cards),

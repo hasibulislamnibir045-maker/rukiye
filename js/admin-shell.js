@@ -28,6 +28,18 @@
   document.body.classList.add('ashell'); document.body.prepend(side, top);
   side.querySelector('a.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 
+  // show every status message as a toast, so it is seen even when the page is scrolled
+  const msg = document.getElementById('msg');
+  if (msg) {
+    const toast = node('div', 'toast'); toast.setAttribute('aria-hidden', 'true'); document.body.append(toast);
+    let timer;
+    new MutationObserver(() => {
+      if (!msg.textContent) return;
+      toast.textContent = msg.textContent; toast.classList.add('on');
+      clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('on'), 3500);
+    }).observe(msg, { childList: true, characterData: true, subtree: true });
+  }
+
   (async () => {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return location.href = 'login.html?next=' + here;

@@ -11,9 +11,28 @@ async function toWebp(file, max = 1600) {
   return new Promise(res => c.toBlob(res, 'image/webp', 0.8));
 }
 
+const GROUPS = [
+  ['২৫ দিনের কোর্স', k => k.startsWith('course25')],
+  ['হিরো ও ব্র্যান্ড', k => /^(site_name|logo_url|hero_|cta_|color_|announcement)/.test(k)],
+  ['রাকি ও পরিচিতি', k => /^(intro_|instructor_)/.test(k)],
+  ['যোগাযোগ ও সোশ্যাল', k => /^(phone|whatsapp|email|address|map_url|facebook|youtube|telegram|footer)/.test(k)],
+  ['অর্জন', k => k.startsWith('stat')],
+  ['অন্যান্য', () => true]
+];
+// fields the site understands that may not have a database row yet
+const EXTRA = [{ key: 'course25_video', label: '২৫ দিনের কোর্স: ভিডিও লিংক (YouTube / Drive)', kind: 'text' }];
+
 function render() {
-  const box = $('fields'); box.innerHTML = '';
+  const root = $('fields');
+  const open = [...root.querySelectorAll('details[open] summary')].map(x => x.textContent);
+  root.innerHTML = '';
+  const boxes = GROUPS.map(([name]) => {
+    const d = document.createElement('details'); d.className = 'card group';
+    const t = document.createElement('summary'); t.textContent = name; d.append(t); return d;
+  });
+  boxes.forEach((d, i) => { d.open = open.length ? open.includes(GROUPS[i][0]) : i === 0; });
   rows.forEach(r => {
+    const box = boxes[GROUPS.findIndex(([, match]) => match(r.key))];
     const l = document.createElement('label'); l.textContent = r.label; box.append(l);
     if (r.kind === 'image') {
       const wrap = document.createElement('div');
@@ -36,6 +55,7 @@ function render() {
       el.value = r.value || ''; el.oninput = () => r.value = el.value; box.append(el);
     }
   });
+  root.append(...boxes.filter(d => d.children.length > 1));
 }
 
 async function start() {
@@ -43,7 +63,9 @@ async function start() {
   $('login').hidden = !!user; $('editor').hidden = !user;
   if (!user) return;
   const { data } = await sb.from('site_settings').select('*');
-  rows = data || []; render();
+  rows = data || [];
+  EXTRA.forEach(x => { if (!rows.some(r => r.key === x.key)) rows.push({ ...x, value: '' }); });
+  render();
 }
 
 $('login').onsubmit = async e => {
@@ -53,7 +75,7 @@ $('login').onsubmit = async e => {
 };
 
 $('save').onclick = async () => {
-  const res = await Promise.all(rows.map(r => sb.from('site_settings').update({ value: r.value }).eq('key', r.key).select()));
+  const res = await Promise.all(rows.map(r => sb.from('site_settings').upsert({ key: r.key, value: r.value, label: r.label, kind: r.kind }, { onConflict: 'key' }).select()));
   const bad = res.find(x => x.error || !x.data?.length);
   say(bad ? 'সংরক্ষণ হয়নি (Content Manager অনুমতি আছে?): ' + (bad.error?.message || '') : 'সংরক্ষণ হয়েছে ✓');
 };
