@@ -7,7 +7,7 @@ let lessons = [], done = new Set(), cur = 0, user;
   const { data: c } = await sb.from('courses').select('title').eq('id', cid).maybeSingle();
   const { data: L } = await sb.from('lessons').select('*').eq('course_id', cid).order('day_no');
   if (!L?.length) return $('main').textContent = 'এই কোর্সের ক্লাস দেখার অনুমতি নেই, অথবা এখনো ক্লাস যোগ হয়নি।';
-  lessons = L; $('ct').textContent = c?.title || '';
+  lessons = L; $('ct').textContent = c?.title || ''; $('ct2').textContent = c?.title || 'ক্লাস';
   const { data: p } = await sb.from('lesson_progress').select('lesson_id').eq('user_id', user.id).in('lesson_id', L.map(x => x.id));
   done = new Set((p || []).map(x => x.lesson_id));
   cur = Math.max(0, lessons.findIndex(l => !done.has(l.id))); render();

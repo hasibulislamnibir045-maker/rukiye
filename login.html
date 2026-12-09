@@ -1,9 +1,36 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>লগইন</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
-<nav class="top"><a href="index.html">হোম</a><a href="courses.html">কোর্স</a></nav>
-<div class="wrap">
- <div class="card"><h3>লগইন</h3><form id="li"><input id="le" type="email" placeholder="ইমেইল" required><input id="lp" type="password" placeholder="পাসওয়ার্ড" required><button>লগইন</button></form></div>
- <div class="card"><h3>নতুন অ্যাকাউন্ট</h3><form id="su"><input id="sn" placeholder="পূর্ণ নাম" required><input id="sph" placeholder="মোবাইল নম্বর" required><input id="se" type="email" placeholder="ইমেইল" required><input id="sp" type="password" minlength="6" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" required><button>অ্যাকাউন্ট খুলুন</button></form></div>
- <p id="msg" class="err"></p>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>লগইন / নতুন অ্যাকাউন্ট</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="auth">
+<div class="auth-grid">
+  <section class="auth-side">
+    <svg class="big" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4a26 26 0 1 0 22 40A20 20 0 1 1 30 4z"/></svg>
+    <p class="ar" lang="ar">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+    <h1>কুরআন ও সুন্নাহর আলোয় আপনাকে স্বাগতম</h1>
+    <p>লগইন করে আপনার কোর্স, ক্লাস, সার্টিফিকেট ও অ্যাপয়েন্টমেন্ট এক জায়গায় দেখুন।</p>
+    <ul><li>অনলাইন ক্লাস ও রেকর্ডিং</li><li>কোর্সের অগ্রগতি ও সার্টিফিকেট</li><li>অ্যাপয়েন্টমেন্টের অবস্থা</li></ul>
+  </section>
+  <main class="auth-main">
+    <a class="back" href="index.html">← হোমপেজে ফিরুন</a>
+    <div class="seg" role="tablist"><button type="button" id="t-in" class="on" role="tab">লগইন</button><button type="button" id="t-up" role="tab">নতুন অ্যাকাউন্ট</button></div>
+    <div class="wrap" style="padding:0">
+      <div class="card" id="p-in"><h3>লগইন</h3><form id="li"><input id="le" type="email" placeholder="ইমেইল" required autocomplete="email"><input id="lp" type="password" placeholder="পাসওয়ার্ড" required autocomplete="current-password"><button>লগইন</button></form></div>
+      <div class="card" id="p-up" hidden><h3>নতুন অ্যাকাউন্ট</h3><form id="su"><input id="sn" placeholder="পূর্ণ নাম" required autocomplete="name"><input id="sph" placeholder="মোবাইল নম্বর" required autocomplete="tel"><input id="se" type="email" placeholder="ইমেইল" required autocomplete="email"><input id="sp" type="password" minlength="6" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" required autocomplete="new-password"><button>অ্যাকাউন্ট খুলুন</button></form></div>
+      <p id="msg" class="err" role="status"></p>
+    </div>
+  </main>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="js/config.js"></script><script src="js/login.js"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="js/config.js"></script><script src="js/login.js"></script>
+<script>
+const tab = up => { $('p-in').hidden = up; $('p-up').hidden = !up; $('t-in').classList.toggle('on', !up); $('t-up').classList.toggle('on', up); };
+$('t-in').onclick = () => tab(false); $('t-up').onclick = () => tab(true);
+if (location.hash === '#signup') tab(true);
+</script>
+<script src="js/icons.js"></script>
+<script src="js/shell.js"></script>
+</body>
+</html>

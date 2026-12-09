@@ -43,6 +43,7 @@ async function crud(cfg) {
     const row = {};
     for (const f of cfg.fields) {
       const v = inputs[f.k].value.trim();
+      if (f.href && v && !/^(https:\/\/|[\w-]+\.html([?#][\w=&%.-]*)?|#[\w-]+)$/.test(v)) return say(f.label + ': যেমন courses.html অথবা https://... অথবা #contact');
       if (f.url && v && !/^https:\/\//.test(v)) return say(f.label + ': লিংক https:// দিয়ে শুরু হতে হবে');
       if (f.type === 'datetime-local') row[f.k] = v ? new Date(v).toISOString() : null;
       else if (f.type === 'number') row[f.k] = v === '' ? (f.default ?? null) : +v;

@@ -37,6 +37,15 @@ const sections = {
     prepare: (row, editing) => { if (!editing) row.slug = 'service-' + Date.now().toString(36); },
     title: r => r.title, extra: r => r.description || '',
   },
+  'নেভিগেশন মেনু (উপরের লিংক)': {
+    table: 'navigation_menus', flag: 'is_active',
+    fields: [
+      { k: 'label', label: 'মেনুর নাম', required: true },
+      { k: 'url', label: 'লিংক (যেমন courses.html, #contact, https://...)', required: true, href: true },
+      order,
+    ],
+    title: r => `${r.sort_order}. ${r.label}`, extra: r => r.url,
+  },
   'ব্লগ': {
     table: 'blogs', flag: 'is_published', order: 'created_at', newestFirst: true,
     fields: [
