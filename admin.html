@@ -2,24 +2,18 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Admin</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<meta name="robots" content="noindex"><title>অ্যাডমিন ড্যাশবোর্ড</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
-<nav class="top"><a href="admin.html">ওয়েবসাইট</a><a href="admin-courses.html">কোর্স ও ভর্তি</a><a href="admin-lessons.html">ক্লাস</a><a href="admin-certs.html">সার্টিফিকেট</a><a href="admin-videos.html">রিভিউ ভিডিও</a><a href="admin-content.html">রিভিউ ও লাইব্রেরি</a><a href="admin-site.html">হোমপেজ ও অ্যাপয়েন্টমেন্ট</a></nav>
-<div class="adm">
-  <h1 style="color:var(--brand)">ওয়েবসাইট ব্যবস্থাপনা</h1>
-  <form id="login" hidden>
-    <label>ইমেইল</label><input type="email" id="em" required>
-    <label>পাসওয়ার্ড</label><input type="password" id="pw" required>
-    <button type="submit">লগইন</button>
-  </form>
-  <div id="editor" hidden><div id="fields"></div><button id="save">সংরক্ষণ করুন</button></div>
-  <p id="msg"></p>
+<div class="wrap">
+<div id="dash"><div class="sk"><i></i><i></i><i></i></div></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/admin.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/admin-dash.js"></script>
+<script src="js/admin-shell.js"></script>
 </body>
 </html>

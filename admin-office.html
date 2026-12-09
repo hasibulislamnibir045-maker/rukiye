@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>অফিস ও হিসাব</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div class="wrap">
+  <label for="sec">কোন অংশ?</label><select id="sec"></select>
+  <div class="card"><h3 id="ft"></h3><form id="f"></form></div>
+  <div class="card"><h3>তালিকা</h3><div id="list"></div></div>
+  <p id="msg" class="err" role="status"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/admin-crud.js"></script>
+<script src="js/admin-office.js"></script>
+<script src="js/admin-shell.js"></script>
+</body>
+</html>
