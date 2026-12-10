@@ -10,6 +10,13 @@ document.querySelector('.qa')?.append(out);
   const { data: p } = await sb.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
   if (p?.full_name) $('hi').textContent = 'আসসালামু আলাইকুম, ' + p.full_name;
   const { data: en } = await sb.from('enrollments').select('*').eq('user_id', user.id);
+  const mine = (en || []).map(x => x.id);
+  const [ev, cert, seen] = await Promise.all([
+    sb.from('events').select('id', { count: 'exact', head: true }).eq('is_active', true).gte('starts_at', new Date().toISOString()),
+    mine.length ? sb.from('certificates').select('id', { count: 'exact', head: true }).in('enrollment_id', mine) : { count: 0 },
+    sb.from('lesson_progress').select('lesson_id', { count: 'exact', head: true }).eq('user_id', user.id)]);
+  [['আমার কোর্স', mine.length], ['আসন্ন ইভেন্ট', ev.count], ['সার্টিফিকেট', cert.count], ['সম্পন্ন ক্লাস', seen.count]]
+    .forEach(([t, n]) => { const d = el('div'); d.append(el('span', null, t), el('b', null, (n || 0).toLocaleString('bn-BD'))); $('dstats').append(d); });
   if (!en?.length) return $('list').append(el('p', null, 'আপনি এখনো কোনো কোর্সে আবেদন করেননি।'));
   const [{ data: courses }, { data: lessons }, { data: prog }] = await Promise.all([
     sb.from('courses').select('id,title'), sb.from('lessons').select('id,course_id'), sb.from('lesson_progress').select('lesson_id').eq('user_id', user.id)]);

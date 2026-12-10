@@ -14,17 +14,18 @@ const sections = {
     keep: r => !['announcement', 'hero', 'knowledge'].includes(r.section_key), // old keys with no section of their own
     fields: [order], title: r => `${r.sort_order}. ${r.title || r.section_key}`,
   },
-  'হিরো স্লাইডার': {
+  'ব্যানার স্লাইড (পেছনের ছবি)': {
     table: 'hero_slides', flag: 'is_active',
     fields: [
-      { k: 'title', label: 'শিরোনাম', required: true },
-      { k: 'subtitle', label: 'পরিচিতি লেখা', type: 'longtext' },
-      { k: 'ayah_arabic', label: 'আরবি আয়াত', type: 'longtext' },
-      { k: 'ayah_translation', label: 'বাংলা অনুবাদ ও সূত্র', type: 'longtext' },
-      { k: 'image_url', label: 'ছবি', url: true, upload: 'image/*' },
+      { k: 'image_url', label: 'ব্যানারের ছবি (চওড়া ছবি দিন)', url: true, upload: 'image/*' },
+      { k: 'title', label: 'শিরোনাম (ঐচ্ছিক)' },
+      { k: 'subtitle', label: 'পরিচিতি লেখা (ঐচ্ছিক)', type: 'longtext' },
+      { k: 'ayah_arabic', label: 'আরবি আয়াত (ঐচ্ছিক)', type: 'longtext' },
+      { k: 'ayah_translation', label: 'বাংলা অনুবাদ ও সূত্র (ঐচ্ছিক)', type: 'longtext' },
       order,
     ],
-    title: r => r.title,
+    prepare: row => { row.title ||= ''; },
+    title: r => r.title || `ছবি স্লাইড (ক্রম ${r.sort_order})`,
   },
   'রুকইয়াহ সেবা': {
     table: 'services', flag: 'is_active', order: 'title',
@@ -81,4 +82,5 @@ const sections = {
 const sel = $('sec');
 Object.keys(sections).forEach(n => sel.append(el('option', n)));
 sel.onchange = () => { say(''); $('list').innerHTML = ''; crud(sections[sel.value]); };
+if (location.hash === '#banner') sel.value = 'ব্যানার স্লাইড (পেছনের ছবি)';
 sel.onchange();

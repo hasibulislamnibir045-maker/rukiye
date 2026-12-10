@@ -24,7 +24,7 @@ const GROUPS = [
 const EXTRA = [
   { key: 'cert_signer_name', label: 'সার্টিফিকেট: স্বাক্ষরকারীর নাম', kind: 'text' },
   { key: 'cert_signer_title', label: 'সার্টিফিকেট: পদবি', kind: 'text' },
-  { key: 'cert_signature', label: 'সার্টিফিকেট: স্বাক্ষরের ছবি', kind: 'image' },{ key: 'course25_video', label: '২৫ দিনের কোর্স: ভিডিও লিংক (YouTube / Drive)', kind: 'text' }];
+  { key: 'cert_signature', label: 'সার্টিফিকেট: স্বাক্ষরের ছবি', kind: 'image' },{ key: 'course25_video', label: '২৫ দিনের কোর্স: ভিডিও লিংক (Facebook / YouTube / Drive)', kind: 'text' }];
 
 function render() {
   const root = $('fields');
@@ -35,7 +35,7 @@ function render() {
     const t = document.createElement('summary'); t.textContent = name; d.append(t); return d;
   });
   boxes.forEach((d, i) => { d.open = open.length ? open.includes(GROUPS[i][0]) : i === 0; });
-  rows.forEach(r => {
+  rows.filter(r => r.key !== 'course25_image').forEach(r => { // the course shows a video now
     const box = boxes[GROUPS.findIndex(([, match]) => match(r.key))];
     const l = document.createElement('label'); l.textContent = r.label; box.append(l);
     if (r.kind === 'image') {
