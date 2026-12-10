@@ -35,6 +35,7 @@ function render() {
     const t = document.createElement('summary'); t.textContent = name; d.append(t); return d;
   });
   boxes.forEach((d, i) => { d.open = open.length ? open.includes(GROUPS[i][0]) : i === 0; });
+  rows.forEach(r => { if (r.key === 'campaign_video_desc') r.kind = 'longtext'; }); // room for a full description
   rows.filter(r => r.key !== 'course25_image').forEach(r => { // the course shows a video now
     const box = boxes[GROUPS.findIndex(([, match]) => match(r.key))];
     const l = document.createElement('label'); l.textContent = r.label; box.append(l);
