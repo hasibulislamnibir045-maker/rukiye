@@ -142,6 +142,8 @@
     if (s.campaign_video_desc) $('cv-desc').textContent = s.campaign_video_desc;
     const box = $('cv-box');
     const inner = el('div', 'cv-inner');
+    if (fbVideo(s.campaign_video_url)) { box.append(inner); inner.append(fbFrame(s.campaign_video_url)); $('sec-cv').hidden = false; }
+    else {
     const play = el('div', 'cv-play'); play.append(el('span', 'play', '▶'));
     const src = videoThumb(s.campaign_video_url);
     if (src) { const i = document.createElement('img'); i.src = src; i.alt = ''; play.append(i); }
@@ -150,6 +152,7 @@
     play.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play.click(); } };
     inner.append(play); box.append(inner);
     $('sec-cv').hidden = false;
+    }
   }
 
   /* ---- student review videos ---- */
