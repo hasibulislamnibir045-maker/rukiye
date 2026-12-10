@@ -52,7 +52,7 @@
   box.replaceChildren(...[
     h('div', 'banner', h('small', null, new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long' })), h('h2', null, 'আসসালামু আলাইকুম, ' + greet()), h('p', null, 'পুরো ওয়েবসাইট এখান থেকে নিয়ন্ত্রণ করুন।')),
     failed.length ? h('p', 'err', `কিছু তথ্য আনা যায়নি (${failed.join(', ')}). 05 SQL run করা আছে কিনা দেখুন।`) : null,
-    h('div', 'quick', link('admin-site.html', 'chip', icon('layout'), 'হোমপেজ সাজান'), link('admin-videos.html', 'chip', icon('video'), 'ভিডিও যোগ'), link('admin-content.html', 'chip', icon('book'), 'লাইব্রেরিতে যোগ'), link('admin-courses.html', 'chip', icon('users'), 'কোর্স ও ব্যাচ'), link('admin-settings.html', 'chip', icon('gear'), 'সাইট সেটিংস')),
+    h('div', 'quick', link('admin-site.html', 'chip', icon('layout'), 'হোমপেজ সাজান'), link('admin-site.html#banner', 'chip', icon('layout'), 'ব্যানার ছবি'), link('admin-videos.html', 'chip', icon('video'), 'ভিডিও যোগ'), link('admin-content.html', 'chip', icon('book'), 'লাইব্রেরিতে যোগ'), link('admin-courses.html', 'chip', icon('users'), 'কোর্স ও ব্যাচ'), link('admin-settings.html', 'chip', icon('gear'), 'সাইট সেটিংস')),
     h('div', 'kpis', ...cards),
     h('div', 'panels',
       panel('গত ১৪ দিনের আবেদন (ভর্তি + অ্যাপয়েন্টমেন্ট)', bars),

@@ -7,7 +7,7 @@ async function guard(p) { const { error } = await p; if (error) { say('হয়
 $('cf').onsubmit = async e => {
   e.preventDefault();
   if (await guard(sb.from('courses').insert({ title: $('ct').value, slug: 'course-' + Date.now().toString(36), description: $('cd').value,
-    fee_bdt: +$('cfee').value, duration_days: +$('cdays').value || 25, is_published: $('cp').checked }))) { e.target.reset(); load(); }
+    fee_bdt: +$('cfee').value, duration_days: +$('cdays').value || 25, is_published: $('cp').checked, ...($('cv').value.trim() && { video_url: $('cv').value.trim() }) }))) { e.target.reset(); load(); }
 };
 $('bf').onsubmit = async e => {
   e.preventDefault();
@@ -25,7 +25,13 @@ async function load() {
   (courses || []).forEach(c => {
     const r = el('div', null, 'row'); r.append(el('b', `${c.title} (৳${c.fee_bdt}) — ${c.is_published ? 'প্রকাশিত' : 'খসড়া'}`));
     const t = el('button', c.is_published ? 'লুকান' : 'প্রকাশ করুন'); t.onclick = async () => { if (await guard(sb.from('courses').update({ is_published: !c.is_published }).eq('id', c.id))) load(); };
-    r.append(t); box.append(r);
+    const v = el('button', c.video_url ? 'ভিডিও বদলান' : 'ভিডিও লিংক দিন'); v.onclick = async () => {
+      const url = prompt('ভিডিও লিংক (https://...) — খালি রাখলে ভিডিও সরে যাবে', c.video_url || '');
+      if (url === null) return;
+      if (url.trim() && !/^https:\/\//.test(url.trim())) return say('লিংক https:// দিয়ে শুরু হতে হবে');
+      if (await guard(sb.from('courses').update({ video_url: url.trim() || null }).eq('id', c.id))) load();
+    };
+    r.append(t, v); box.append(r);
     (batches || []).filter(b => b.course_id === c.id).forEach(b => box.append(el('div', `   ↳ ${b.name} · শুরু ${b.starts_on || '—'} · আসন ${b.seats}`)));
   });
   loadEnrollments(courses || [], batches || []);

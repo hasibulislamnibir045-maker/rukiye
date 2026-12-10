@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="css/v3.css">
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/v4.css">
+<link rel="stylesheet" href="css/v5.css">
+<link rel="stylesheet" href="css/v6.css">
 </head>
 <body>
 
@@ -20,6 +22,7 @@
 <header class="nav-wrap">
   <nav class="nav">
     <a class="brand" href="index.html"><img id="logo" data-img="logo_url" hidden alt="লোগো"><i class="brand-ic" data-ic="book"></i><span data-text="site_name">রুকইয়াহ শরইয়াহ হেলিং সেন্টার</span></a>
+    <a class="nav-me" href="dashboard.html" aria-label="আমার ড্যাশবোর্ড"><i data-ic="users"></i></a>
     <button class="burger" id="burger" aria-label="মেনু" aria-expanded="false"><span></span><span></span><span></span></button>
     <div class="nav-links" id="nav-links">
       <a href="index.html">হোম</a>
@@ -65,13 +68,32 @@
   <div class="dots" id="dots"></div>
 </section>
 
-<nav class="wrap tiles" aria-label="দ্রুত লিংক">
+<div class="wrap hstats" id="hstats" hidden></div>
+
+<section class="wrap services-box" aria-labelledby="svc-title">
+<h2 id="svc-title">আমাদের প্রধান সেবাসমূহ</h2>
+<nav class="tiles" aria-label="দ্রুত লিংক">
   <a href="#sec-c25" style="--c:#047857;--d:0ms"><i data-ic="cert"></i><b>২৫ দিনের কোর্স</b><small>ভর্তি চলছে</small></a>
   <a href="knowledge.html" style="--c:#2563eb;--d:70ms"><i data-ic="book"></i><b>লাইব্রেরি</b><small>আয়াত · দোয়া · মাসআলা</small></a>
   <a href="appointment.html" style="--c:#7c3aed;--d:140ms"><i data-ic="heart"></i><b>অ্যাপয়েন্টমেন্ট</b><small>রুকইয়াহ ও পরামর্শ</small></a>
   <a href="knowledge.html?cat=audio" style="--c:#db2777;--d:210ms"><i data-ic="audio"></i><b>অডিও</b><small>তিলাওয়াত ও লেকচার</small></a>
   <a href="#sec-events" style="--c:#ea580c;--d:280ms"><i data-ic="cal"></i><b>ক্যালেন্ডার</b><small>ক্লাস ও ইভেন্ট</small></a>
 </nav>
+</section>
+
+<section class="blk" id="raqi">
+  <div class="wrap">
+    <div class="owner">
+      <div class="owner-photo"><span class="ar" lang="ar" aria-hidden="true">شِفَاء</span><img data-img="instructor_image" hidden alt="পরিচালকের ছবি"></div>
+      <div class="owner-info">
+        <small>পরিচালক ও প্রশিক্ষক</small>
+        <h2 data-text="instructor_name">রাকি পরিচিতি</h2>
+        <p class="owner-bio" data-text="instructor_bio">কুরআন ও সহিহ সুন্নাহর আলোকে রুকইয়াহ শিক্ষা ও সেবা।</p>
+        <a class="btn fill" href="raqi.html">সম্পূর্ণ পরিচিতি →</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="blk rv" id="sec-c25">
   <div class="wrap">
@@ -140,16 +162,6 @@
   </div>
 </section>
 
-<section data-sec="raqi" class="blk rv" id="raqi" data-show-if="instructor_bio" hidden>
-  <div class="wrap raqi">
-    <div class="raqi-photo"><div class="arch"><div class="arch-fallback" aria-hidden="true"><span class="ar" lang="ar">شِفَاء</span><small>কুরআনে রয়েছে শিফা</small></div><img data-img="instructor_image" hidden alt=""></div></div>
-    <div class="raqi-info">
-      <div class="sec-head left"><span class="orn">❖</span><h2 data-text="instructor_name">রাকি পরিচিতি</h2></div>
-      <p class="pre" data-text="instructor_bio"></p>
-    </div>
-  </div>
-</section>
-
 <section data-sec="testimonials" class="blk rv alt" id="testimonials" hidden>
   <div class="wrap">
     <div class="sec-head"><span class="orn">❖ ❖ ❖</span><h2>শিক্ষার্থী ও রোগীদের অভিজ্ঞতা</h2></div>
@@ -169,8 +181,15 @@
 
 <section data-sec="student_videos" class="blk rv" id="sec-stv" hidden>
   <div class="wrap">
-    <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>শিক্ষার্থীদের রিভিউ ভিডিও</h2></div>
+    <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>কোর্স রিভিউ ভিডিও</h2></div>
     <div class="grid c3" id="stv-grid"></div>
+  </div>
+</section>
+
+<section data-sec="patient_videos" class="blk rv alt" id="sec-ptv" hidden>
+  <div class="wrap">
+    <div class="sec-head"><span class="orn">✦ ✦ ✦</span><h2>রোগীদের রিভিউ ভিডিও</h2></div>
+    <div class="grid c3" id="ptv-grid"></div>
   </div>
 </section>
 

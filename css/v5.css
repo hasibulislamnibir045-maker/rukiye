@@ -1,0 +1,72 @@
+/* ═══ v5: deep-green app look (header, stat cards, service box, course banner) ═══ */
+:root{--g1:#04382b;--g2:#0a6b4d;--amber:#f2b93b}
+
+/* header */
+.nav-wrap{background:linear-gradient(90deg,var(--g1),#075743);border-bottom:0;box-shadow:0 6px 18px rgba(4,56,43,.25)}
+.brand,.nav-links a,.mini-links a{color:#fff}
+.nav-links a:hover,.mini-links a:hover{background:rgba(255,255,255,.12);color:#fff}
+.brand-ic{background:transparent;border:1px solid var(--amber);color:var(--amber)}
+.nav-cta{background:#12925f!important;color:#fff!important}
+.burger span{background:#fff}
+@media(max-width:1100px){.nav-links{background:var(--g1)}}
+
+/* hero + number cards */
+.hero{background:radial-gradient(700px 420px at 82% 25%,#ffe9bd,transparent 70%),linear-gradient(180deg,#fdfaf0,#e3f3e8)}
+.hero::after{opacity:.2}
+.hero h1{color:var(--g1)}
+.hstats{position:relative;z-index:5;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin-top:-62px;margin-bottom:18px}
+.hstats>div{background:#fff;border-radius:18px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 12px 28px rgba(4,56,43,.14)}
+.hstats .ic{width:30px;height:30px;color:#0f8f66}.hstats b{font-size:1.5rem;color:#0b2b22;line-height:1.5}.hstats span{font-size:.85rem;color:var(--mute)}
+
+/* main services box */
+.services-box{position:relative;z-index:5}
+.hstats[hidden]+.services-box{margin-top:-62px}
+.services-box h2{color:#fff;text-align:center;font-size:1.35rem;background:var(--g1);border-radius:26px 26px 0 0;padding:18px 10px 4px}
+.services-box h2::before,.services-box h2::after{content:"❖";color:var(--amber);font-size:.8rem;margin:0 10px;vertical-align:middle}
+.services-box .tiles{margin-top:0;padding:14px;background:linear-gradient(180deg,var(--g1),#065240);border-radius:0 0 26px 26px;box-shadow:0 18px 36px rgba(4,56,43,.25)}
+.services-box .tiles a{background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 70%,#000));border:1px solid rgba(255,255,255,.25)}
+.services-box .tiles b{background:transparent;color:#fff}
+
+/* special course banner */
+.feature{background:radial-gradient(500px 300px at 15% 10%,#12875f,transparent 70%),linear-gradient(135deg,var(--g1),#0a5c42);border:0;color:#fff}
+.feature h2{color:#fff}.feature-info>p{color:#d8ebe1}
+.feature .feats{color:#fff}.feature .feats [data-ic]{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.feature .tagline{background:var(--amber);color:var(--g1)}
+.feature .ticks li{background:#fff;color:#0b2b22;border-radius:10px;padding:6px 12px}.feature .ticks li::before{color:#0f8f66}
+.feature .facts div,.feature .facts div:first-child{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+.feature .facts div:first-child dd{color:#ffe08a}
+.feature .btn.buy{background:var(--amber);color:var(--g1);box-shadow:none}
+.feature .btn.ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+
+/* video frames */
+.cv-inner.reel{aspect-ratio:9/16;width:min(100%,360px);margin-inline:auto}
+.v-live{cursor:default}.v-live:hover{transform:none}
+.v-live .v-thumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.v-live.reel .v-thumb{aspect-ratio:9/16}
+#stv-grid,#ptv-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-items:start}
+#ptv-grid .v-card{width:100%}
+.vid-thumb{position:relative;background:#04382b}
+.vid-thumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid-thumb .play{border:0;cursor:pointer}
+.course .vid-thumb{aspect-ratio:16/9}
+
+/* countdown */
+.count{display:flex;gap:8px}
+.count div{background:#fff;color:var(--g1);border-radius:12px;min-width:68px;padding:6px 4px;text-align:center}
+.count b{display:block;font-size:1.4rem;line-height:1.4}.count small{font-size:.75rem}
+
+/* newsletter box */
+.news{background:#0a5c42;border-radius:20px;padding:18px!important;border:0}
+.news h3{color:#fff}.news button{background:var(--amber)}
+
+/* library page: chips and card grid */
+.page .tabs{justify-content:flex-start}
+.page .tab{border:0;background:#fff;box-shadow:0 4px 12px rgba(4,56,43,.1)}
+.page .tab.on{background:var(--g1);color:#fff}
+.page #items{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-items:start}
+.page #items>p{grid-column:1/-1}
+
+@media(max-width:860px){
+  .services-box{padding:0 12px}
+  .hstats{gap:8px;padding:0 12px}.hstats b{font-size:1.15rem}.hstats span{font-size:.72rem}
+}

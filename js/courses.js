@@ -13,6 +13,11 @@ let user, picked;
   for (const c of courses || []) {
     const card = el('div', 'card');
     card.append(el('h3', null, c.title), el('p', 'pre', c.description || ''), el('p', null, `ফি: ৳${c.fee_bdt} · ${c.duration_days} দিনের কোর্স`));
+    if (c.video_url) {
+      const box = el('div', 'course-video' + (fbReel(c.video_url) ? ' reel' : ''));
+      box.append(fbVideo(c.video_url) ? fbFrame(c.video_url) : embedNode(c.video_url));
+      card.querySelector('h3').after(box);
+    }
     for (const b of (batches || []).filter(x => x.course_id === c.id)) {
       const { data: left } = await sb.rpc('batch_open_seats', { b: b.id });
       const row = el('div', 'row');

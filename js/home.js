@@ -86,7 +86,13 @@
   if (courses?.length) {
     for (const c of courses) {
       const card = el('div', 'card course');
-      card.append(el('div', 'thumb', (c.duration_days || 25).toLocaleString('bn-BD') + ' দিন'), el('h3', null, c.title), el('p', 'small pre', c.description || ''));
+      let top = el('div', 'thumb', (c.duration_days || 25).toLocaleString('bn-BD') + ' দিন');
+      if (c.video_url) {
+        top = el('div', 'thumb vid-thumb');
+        if (fbVideo(c.video_url)) top.append(fbFrame(c.video_url));
+        else { const b = el('button', 'play', '▶'); b.setAttribute('aria-label', 'কোর্সের ভিডিও চালান'); b.onclick = () => openVideoModal(c.video_url, c.title); top.append(b); }
+      }
+      card.append(top, el('h3', null, c.title), el('p', 'small pre', c.description || ''));
       const b = (c.batches || [])[0];
       card.append(el('p', null, `⏱ ${c.duration_days || '—'} দিন · 💰 ফি ৳${c.fee_bdt}` + (b ? ` · 🎓 ${b.name}` : '')));
       const a = el('a', 'btn fill', 'ভর্তি হোন'); a.href = 'courses.html';
@@ -148,7 +154,19 @@
 
   /* ---- student review videos ---- */
   const { data: stv } = await sb.from('review_videos').select('*').eq('kind', 'student').eq('is_active', true).order('sort_order');
-  if (stv?.length) { stv.forEach(v => $('stv-grid').append(videoCard(v))); $('sec-stv').hidden = false; }
+  if (stv?.length) { stv.forEach(v => $('stv-grid').append(videoTile(v))); $('sec-stv').hidden = false; }
+
+  /* ---- patient review videos ---- */
+  const { data: ptv } = await sb.from('review_videos').select('*').eq('kind', 'patient').eq('is_active', true).order('sort_order');
+  if (ptv?.length) { ptv.forEach(v => $('ptv-grid').append(videoTile(v))); $('sec-ptv').hidden = false; }
+
+  /* ---- numbers under the hero: real counts only ---- */
+  const count = async (t, col, val) => (await sb.from(t).select('id', { count: 'exact', head: true }).eq(col, val)).count || 0;
+  const nums = await Promise.all([count('courses', 'is_published', true), count('review_videos', 'is_active', true), count('events', 'is_active', true)]);
+  const cards = [['book', nums[0], 'কোর্স'], ['play', nums[1], 'ভিডিও'], ['cal', nums[2], 'ইভেন্ট']].filter(x => x[1] > 0).map(([i, n, t]) => [i, n.toLocaleString('bn-BD'), t]);
+  if (s.stat1_value) cards.splice(1, 0, ['users', s.stat1_value, s.stat1_label || '']);
+  cards.forEach(([i, n, t]) => { const d = el('div'); d.append(icon(i), el('b', null, n), el('span', null, t)); $('hstats').append(d); });
+  $('hstats').hidden = !cards.length;
 
   /* ---- extra sections, theme, order ---- */
   await extras(s);
@@ -177,15 +195,21 @@ async function extras(s) {
   const fee = s.course25_fee || (course?.fee_bdt != null ? '৳' + Number(course.fee_bdt).toLocaleString('bn-BD') : '');
   [['কোর্স ফি', fee], ['মেয়াদ', '২৫ দিন'], ['ক্লাসের সময়', s.course25_time], ['সার্টিফিকেট', s.course25_certificate]]
     .forEach(([k, v]) => { if (v) { const d = el('div'); d.append(el('dt', null, k), el('dd', null, v)); $('c25-facts').append(d); } });
-  const video = s.course25_video || s.campaign_video_url;
+  // the course shows a video, not a picture
+  const video = s.course25_video || course?.video_url || s.campaign_video_url;
   if (video) {
-    const box = $('c25-video'), play = el('div', 'cv-play'), thumb = videoThumb(video, s.course25_image);
-    if (thumb) play.append(img(thumb));
-    play.append(el('span', 'play', '▶')); play.tabIndex = 0; play.setAttribute('role', 'button'); play.setAttribute('aria-label', 'কোর্সের ভিডিও চালান');
-    play.onclick = () => box.replaceChildren(embedNode(video, true));
-    play.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play.click(); } };
-    box.replaceChildren(play);
-  } else if (s.course25_image) $('c25-video').replaceChildren(img(s.course25_image, 'cover'));
+    const box = $('c25-video');
+    box.classList.toggle('reel', fbReel(video));
+    if (fbVideo(video)) box.replaceChildren(fbFrame(video));
+    else {
+      const play = el('div', 'cv-play'), thumb = videoThumb(video);
+      if (thumb) play.append(img(thumb));
+      play.append(el('span', 'play', '▶')); play.tabIndex = 0; play.setAttribute('role', 'button'); play.setAttribute('aria-label', 'কোর্সের ভিডিও চালান');
+      play.onclick = () => box.replaceChildren(embedNode(video, true));
+      play.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play.click(); } };
+      box.replaceChildren(play);
+    }
+  }
   // the same video must not appear twice on the page
   if (!s.course25_video || s.course25_video === s.campaign_video_url) $('sec-cv').remove();
   const classes = (s.course25_classes || '').split('\n').map(x => x.trim()).filter(Boolean);
@@ -230,10 +254,13 @@ async function extras(s) {
   const secs = await list(sb.from('homepage_sections').select('*').order('sort_order'));
   if (secs.some(x => x.section_key === 'library')) {
     const c25 = secs.find(x => x.section_key === 'course25');
+    // the owner card stays above the course; the admin can still switch it off
+    if (secs.some(x => x.section_key === 'raqi' && !x.is_enabled)) $('raqi').classList.add('off');
     if (c25 && !c25.is_enabled) $('sec-c25').classList.add('off');
     // HTML order is the default (10, 20, 30...); a saved row overrides it
     [...document.querySelectorAll('[data-sec]')].map((node, i) => {
-      const row = secs.find(x => x.section_key === node.dataset.sec);
+      // patient videos follow the course review videos until they get their own row (06 SQL)
+      const row = secs.find(x => x.section_key === node.dataset.sec) || (node.dataset.sec === 'patient_videos' ? secs.find(x => x.section_key === 'student_videos') : null);
       if (row) node.classList.toggle('off', !row.is_enabled);
       // an untouched campaign video (old default 10) now sits after the introduction
       const at = row ? (node.dataset.sec === 'campaign_video' && row.sort_order === 10 ? 55 : row.sort_order) : (i + 1) * 10;
@@ -256,17 +283,24 @@ async function extras(s) {
 
 function heroSlider(slides) {
   const title = document.querySelector('.hero h1'), sub = document.querySelector('.hero-sub'), ayah = document.querySelector('.bismillah');
-  const arch = document.querySelector('.hero .photo img'), first = { t: title.textContent, s: sub.textContent, a: ayah.textContent, i: arch.getAttribute('src') };
+  const first = { t: title.textContent, s: sub.textContent, a: ayah.textContent };
+  // slide photos fade behind the text; the portrait stays the owner's photo
+  const base = document.querySelector('.hero-bg-img');
+  const photos = slides.map(x => {
+    if (!isLink(x.image_url)) return null;
+    const i = el('img', 'hero-slide'); i.alt = ''; i.src = x.image_url; base.after(i); return i;
+  });
+  if (photos.some(Boolean)) $('hero').classList.add('has-photo');
   let n = 0, timer;
   const show = i => {
     n = i; const x = slides[i];
     title.textContent = x.title || first.t; twoTone(title); sub.textContent = x.subtitle || first.s; ayah.textContent = x.ayah_arabic || first.a;
     $('ayah-tr').textContent = x.ayah_translation || ''; $('ayah-tr').hidden = !x.ayah_translation;
-    const src = x.image_url || first.i;
-    if (src) { arch.src = src; arch.hidden = false; } else { arch.removeAttribute('src'); arch.hidden = true; }
+    const on = photos[i] || photos.find(Boolean);
+    photos.forEach(p => p && p.classList.toggle('on', p === on));
     [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === i));
   };
-  const play = () => { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => show((n + 1) % slides.length), 7000); };
+  const play = () => { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => show((n + 1) % slides.length), 5000); };
   if (slides.length > 1) {
     slides.forEach((_, i) => { const d = el('button'); d.setAttribute('aria-label', 'স্লাইড ' + (i + 1)); d.onclick = () => { show(i); play(); }; $('dots').append(d); });
     play();
@@ -280,6 +314,14 @@ function calendar(events, classes, kinds) {
     ...classes.map(c => ({ at: new Date(c.starts_at), title: c.title, tag: c.status === 'live' ? 'এখন লাইভ' : 'ক্লাস', link: c.zoom_url, live: c.status === 'live' }))
   ].sort((a, b) => a.at - b.at);
   const next = items.find(i => i.live) || items.find(i => i.at >= Date.now() - 36e5);
+  if (next && next.at > Date.now()) {
+    const box = el('div', 'count'); $('nx-when').after(box);
+    const tick = () => {
+      const m = Math.max(0, Math.floor((next.at - Date.now()) / 6e4));
+      box.replaceChildren(...[[Math.floor(m / 1440), 'দিন'], [Math.floor(m / 60) % 24, 'ঘণ্টা'], [m % 60, 'মিনিট']].map(([n, t]) => { const d = el('div'); d.append(el('b', null, n.toLocaleString('bn-BD')), el('small', null, t)); return d; }));
+    };
+    tick(); setInterval(tick, 30000);
+  }
   if (next) {
     $('nx-tag').textContent = next.tag || 'পরবর্তী আয়োজন'; $('nx-title').textContent = next.title;
     $('nx-when').textContent = next.at.toLocaleString('bn-BD', { dateStyle: 'full', timeStyle: 'short' });
