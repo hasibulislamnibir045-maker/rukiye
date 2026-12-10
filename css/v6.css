@@ -158,3 +158,22 @@ footer{padding-top:24px}.news{margin-bottom:18px}
 /* soft Islamic geometric background instead of plain white */
 body{background:#eef7f1 url(../img/pattern.svg) repeat;background-size:110px}
 .blk.alt{background:rgba(214,238,224,.55)}
+
+/* every video is reel shaped (9:16): the videos come from Facebook */
+.feature-media{display:contents}
+.feature{grid-template-areas:"video info" "video feats";grid-template-columns:minmax(0,260px) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}
+.feature .cv-inner,.feature .cv-inner.reel{grid-area:video;aspect-ratio:9/16;width:100%;margin:0}
+.feature .feature-info{grid-area:info}
+.feature .feats{grid-area:feats;align-self:end;max-width:none}
+.v-thumb,.course .thumb.vid-thumb{aspect-ratio:9/16}
+#stv-grid .v-card,#ptv-grid .v-card{width:250px}
+.cv-box{max-width:380px}
+.cv-box .cv-inner,dialog#vmodal .cv-inner,.cv-inner.reel{aspect-ratio:9/16}
+dialog#vmodal .cv-inner{width:min(92vw,46vh,420px)!important;margin:0 auto}
+@media(max-width:860px){
+  .feature{grid-template-areas:"video info" "feats feats";grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:auto auto;align-items:stretch}
+  .feature .cv-inner,.feature .cv-inner.reel{height:100%;min-height:256px;align-self:stretch}
+  .feature .feats{margin:0}
+  #stv-grid .v-card,#ptv-grid .v-card{width:auto}
+  .track{grid-auto-columns:46%}
+}
