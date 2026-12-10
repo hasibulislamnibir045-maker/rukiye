@@ -159,11 +159,10 @@ footer{padding-top:24px}.news{margin-bottom:18px}
 body{background:#eef7f1 url(../img/pattern.svg) repeat;background-size:110px}
 .blk.alt{background:rgba(214,238,224,.55)}
 
-/* computer: videos keep the wide box; a reel plays upright in the middle of it */
+/* computer: videos keep the wide box and the player fills all of it */
 @media(min-width:861px){
   .feature .cv-inner.reel{aspect-ratio:16/9;width:100%}
   .v-live.reel .v-thumb{aspect-ratio:16/9}
-  .feature .cv-inner.reel iframe,.v-live.reel .v-thumb iframe{left:34.18%;width:31.64%}
 }
 /* phone: videos are reel shaped (9:16); the course video fills the column beside the details */
 @media(max-width:860px){
