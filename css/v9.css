@@ -57,3 +57,19 @@
   #raqi .owner-bio{-webkit-line-clamp:4}
   #raqi .owner-photo{margin:6px}
 }
+
+/* ---- v9b: slimmer header (brand on one line) and smaller director photo ---- */
+@media(min-width:1101px){
+  .nav{max-width:1360px;padding:8px 16px;gap:10px}
+  .brand{white-space:nowrap;flex:none;font-size:.98rem}
+  .brand img{height:36px}
+  .nav-links{flex-wrap:wrap;justify-content:flex-end;gap:2px}
+  .nav-links a{font-size:.82rem;padding:6px 7px}
+  .nav-links a.nav-cta,.nav-links a[href*="dashboard"],.nav-links a[href*="admin"]{padding:6px 10px}
+}
+.hero-in{min-height:300px;padding:20px 20px 28px}
+.hero .portrait{max-width:150px}
+.hero .portrait .nameplate{margin-top:24px}
+.hero .nameplate b{font-size:.98rem}
+.hero .nameplate small{font-size:.7rem}
+@media(max-width:700px){.hero-in{min-height:0}.hero .portrait{max-width:92px;margin-top:8px}.hero .portrait .nameplate{margin-top:16px}}
