@@ -1,9 +1,26 @@
 const order = { k: 'sort_order', label: 'ক্রম (ছোট সংখ্যা আগে)', type: 'number', default: 100 };
 
 (async () => {
-  const { data: cats } = await sb.from('islamic_categories').select('id,name,slug').order('sort_order');
-  const catOptions = (cats || []).filter(c => !['audio', 'masail'].includes(c.slug)).map(c => [c.id, c.name]);
-  const sections = {
+  let cats = [];
+  const load = async () => { const { data } = await sb.from('islamic_categories').select('id,name,slug,parent_id,sort_order').order('sort_order'); cats = data || []; };
+  const nameOf = id => cats.find(c => c.id === id)?.name;
+  const build = () => {
+  const own = cats.filter(c => !['audio', 'masail'].includes(c.slug));
+  const tops = own.filter(c => !c.parent_id);
+  const catOptions = [];
+  tops.forEach(t => { catOptions.push([t.id, t.name]); own.filter(c => c.parent_id === t.id).forEach(s => catOptions.push([s.id, t.name + ' › ' + s.name])); });
+  return {
+    'লাইব্রেরি: অপশন ও উপ-অপশন (নতুন বিভাগ খুলুন)': {
+      table: 'islamic_categories', flag: 'is_active', order: 'sort_order',
+      fields: [
+        { k: 'name', label: 'অপশনের নাম', required: true },
+        { k: 'parent_id', label: 'কোন অপশনের ভেতরে? (খালি = মূল অপশন)', type: 'select', options: [['', 'কোনোটার ভেতরে না — মূল অপশন'], ...tops.map(c => [c.id, c.name])] },
+        order,
+      ],
+      prepare: (row, editing) => { if (!editing) row.slug = 'c' + Date.now().toString(36); },
+      title: r => (r.parent_id ? (nameOf(r.parent_id) || '') + ' › ' : '') + r.name,
+      extra: r => r.parent_id ? 'উপ-অপশন' : (['audio', 'masail'].includes(r.slug) ? 'বিশেষ অপশন' : 'মূল অপশন — মুছলে এর ভেতরের সব কিছু মুছবে'),
+    },
     'রোগী/শিক্ষার্থীর লিখিত রিভিউ': {
       table: 'testimonials', flag: 'is_active', defaults: { is_approved: true },
       fields: [
@@ -55,8 +72,10 @@ const order = { k: 'sort_order', label: 'ক্রম (ছোট সংখ্য
       title: r => r.question, extra: r => r.answer,
     },
   };
+  };
   const sel = $('sec');
-  Object.keys(sections).forEach(n => sel.append(el('option', n)));
-  sel.onchange = () => { say(''); crud(sections[sel.value]); };
+  await load();
+  Object.keys(build()).forEach(n => sel.append(el('option', n)));
+  sel.onchange = async () => { say(''); await load(); crud(build()[sel.value]); };
   sel.onchange();
 })();
