@@ -91,3 +91,6 @@ body.ashell{padding-left:236px}
 .sk i{display:block;height:64px;border-radius:14px;margin:12px 0;background:linear-gradient(90deg,#e8f0f3 25%,#f6fafb 50%,#e8f0f3 75%);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 @media(max-width:900px){body.ashell{padding:0 0 74px}.side{width:auto;border-top:0}.kpi{flex-direction:row;align-items:center;padding:10px;gap:8px}.kpi .ic{width:36px;height:36px;padding:8px}.kpi b{font-size:1.1rem}.quick .chip{flex:1 1 40%;justify-content:center}.adm #save{bottom:80px}}
+
+#tabs .btn-s.on{background:#04382b;color:#fff}
+td.pre{white-space:pre-line}

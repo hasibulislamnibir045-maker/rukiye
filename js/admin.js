@@ -12,6 +12,7 @@ async function toWebp(file, max = 1600) {
 }
 
 const GROUPS = [
+  ['কোর্সের পেমেন্ট নম্বর', k => k.startsWith('pay_')],
   ['২৫ দিনের কোর্স', k => k.startsWith('course25')],
   ['হিরো ও ব্র্যান্ড', k => /^(site_name|logo_url|hero_|cta_|color_|announcement)/.test(k)],
   ['রাকি ও পরিচিতি', k => /^(intro_|instructor_)/.test(k)],
@@ -22,6 +23,9 @@ const GROUPS = [
 ];
 // fields the site understands that may not have a database row yet
 const EXTRA = [
+  { key: 'pay_bkash', label: 'bKash নম্বর (শিক্ষার্থী এখানে টাকা পাঠাবে)', kind: 'text' },
+  { key: 'pay_nagad', label: 'Nagad নম্বর', kind: 'text' },
+  { key: 'pay_note', label: 'পেমেন্টের নির্দেশনা', kind: 'longtext' },
   { key: 'cert_signer_name', label: 'সার্টিফিকেট: স্বাক্ষরকারীর নাম', kind: 'text' },
   { key: 'cert_signer_title', label: 'সার্টিফিকেট: পদবি', kind: 'text' },
   { key: 'cert_signature', label: 'সার্টিফিকেট: স্বাক্ষরের ছবি', kind: 'image' },{ key: 'course25_video', label: '২৫ দিনের কোর্স: ভিডিও লিংক (Facebook / YouTube / Drive)', kind: 'text' }];

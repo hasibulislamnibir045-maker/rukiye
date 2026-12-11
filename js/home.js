@@ -171,6 +171,12 @@
   cards.forEach(([i, n, t]) => { const d = el('div'); d.append(icon(i), el('b', null, n), el('span', null, t)); $('hstats').append(d); });
   $('hstats').hidden = !cards.length;
 
+  /* ---- the admin sees a way into the panel ---- */
+  sb.auth.getUser().then(async ({ data: { user } }) => {
+    if (!user || !(await sb.rpc('has_role', { r: 'super_admin' })).data) return;
+    const a = el('a', 'nav-cta', '⚙ অ্যাডমিন প্যানেল'); a.href = 'admin.html'; document.querySelector('.nav-links').append(a);
+  });
+
   /* ---- extra sections, theme, order ---- */
   await extras(s);
 

@@ -4,7 +4,7 @@
   const menu = [
     ['', [['admin.html', 'chart', 'ড্যাশবোর্ড']]],
     ['ওয়েবসাইট', [['admin-settings.html', 'gear', 'সেটিংস'], ['admin-site.html', 'layout', 'হোমপেজ ও সেবা'], ['admin-content.html', 'book', 'রিভিউ ও লাইব্রেরি'], ['admin-videos.html', 'video', 'ভিডিও']]],
-    ['শিক্ষা', [['admin-courses.html', 'users', 'কোর্স ও ভর্তি'], ['admin-lessons.html', 'play', 'ক্লাস'], ['admin-certs.html', 'cert', 'সার্টিফিকেট']]],
+    ['শিক্ষা', [['admin-courses.html', 'users', 'কোর্স ও ভর্তি'], ['admin-lessons.html', 'play', 'ক্লাস ও PDF'], ['admin-office.html?s=class', 'cal', 'ক্লাস ক্যালেন্ডার'], ['admin-certs.html', 'cert', 'সার্টিফিকেট']]],
     ['ব্যবস্থাপনা', [['admin-office.html', 'money', 'অফিস ও হিসাব']]]
   ];
   const here = location.pathname.split('/').pop() || 'admin.html';

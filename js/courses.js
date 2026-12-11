@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const ST = { pending: 'অনুমোদনের অপেক্ষায়', approved: 'ভর্তি অনুমোদিত ✓', rejected: 'বাতিল', completed: 'কোর্স সম্পন্ন' };
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-let user, picked;
+let user, picked, pay = {};
 
 (async () => {
   user = (await sb.auth.getUser()).data.user;
@@ -9,6 +9,8 @@ let user, picked;
     sb.from('courses').select('*').eq('is_published', true), sb.from('batches').select('*')]);
   const mine = user ? (await sb.from('enrollments').select('*').eq('user_id', user.id)).data || [] : [];
   const list = $('list');
+  const { data: ps } = await sb.from('site_settings').select('key,value').in('key', ['pay_bkash', 'pay_nagad', 'pay_note']);
+  pay = Object.fromEntries((ps || []).map(r => [r.key, r.value]));
   if (!courses?.length) list.append(el('p', null, 'এখনো কোনো কোর্স প্রকাশিত হয়নি।'));
   for (const c of courses || []) {
     const card = el('div', 'card');
@@ -25,6 +27,7 @@ let user, picked;
       const e = mine.find(m => m.batch_id === b.id);
       if (e) {
         row.append(el('b', null, ST[e.status]));
+        if (e.status === 'rejected') { const again = el('button', null, 'আবার আবেদন করুন'); again.onclick = () => openForm(c, b); row.append(again); }
         if (['approved', 'completed'].includes(e.status)) {
           const { data: L } = await sb.from('batch_links').select('*').eq('batch_id', b.id).maybeSingle();
           if (L?.zoom_url) { const a = el('a', 'btn fill', 'Zoom ক্লাসে যোগ দিন'); a.href = L.zoom_url; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
@@ -35,19 +38,35 @@ let user, picked;
       } else row.append(el('b', null, 'আসন পূর্ণ'));
       card.append(row);
     }
+    if (!(batches || []).some(x => x.course_id === c.id)) {
+      const a = el('a', 'btn fill', 'পরবর্তী ব্যাচ জানতে যোগাযোগ করুন'); a.href = 'appointment.html?service=' + encodeURIComponent(c.title);
+      card.append(el('p', null, 'নতুন ব্যাচ শিগগিরই শুরু হবে ইনশাআল্লাহ।'), a);
+    }
     list.append(card);
   }
 })();
 
+function payInfo() {
+  const m = $('m').value, num = m === 'bKash' ? pay.pay_bkash : m === 'Nagad' ? pay.pay_nagad : '';
+  $('payinfo').textContent = [m === 'সরাসরি নগদ' ? 'অফিসে টাকা দিয়ে রসিদ নম্বর লিখুন।' : num ? `${m} নম্বরে ৳${picked.c.fee_bdt} Send Money করুন: ${num}` : 'পেমেন্ট নম্বর জানতে আমাদের সাথে যোগাযোগ করুন।', pay.pay_note].filter(Boolean).join('\n');
+}
 function openForm(c, b) {
   if (!user) return location.href = 'login.html?next=courses.html';
-  picked = { c, b }; $('dt').textContent = `${c.title} — ${b.name} (৳${c.fee_bdt})`; $('err').textContent = ''; $('dlg').showModal();
+  picked = { c, b }; $('dt').textContent = `${c.title} — ${b.name} (৳${c.fee_bdt})`; $('err').textContent = ''; payInfo(); $('dlg').showModal();
 }
+$('m').onchange = payInfo;
 $('f').onsubmit = async ev => {
-  ev.preventDefault(); const { c, b } = picked;
-  const { data: en, error } = await sb.from('enrollments').insert({ course_id: c.id, batch_id: b.id }).select().single();
-  if (error) return $('err').textContent = error.code === '23505' ? 'আপনি এই ব্যাচে আগেই আবেদন করেছেন।' : error.message;
-  const { error: pe } = await sb.from('payments').insert({ user_id: user.id, purpose: 'course', ref_id: en.id, amount_bdt: c.fee_bdt, method: $('m').value, trx_id: $('trx').value });
-  if (pe) return $('err').textContent = pe.message;
-  location.reload();
+  ev.preventDefault(); const { c, b } = picked, btn = ev.submitter; btn.disabled = true;
+  const fail = t => { $('err').textContent = t; btn.disabled = false; };
+  const { error } = await sb.rpc('apply_course', { p_batch: b.id, p_method: $('m').value, p_trx: $('trx').value });
+  if (error) {
+    if (error.code !== 'PGRST202') return fail(error.message);
+    // 07 SQL not run yet: save the application the old way
+    const { data: en, error: ee } = await sb.from('enrollments').insert({ course_id: c.id, batch_id: b.id }).select().single();
+    if (ee) return fail(ee.code === '23505' ? 'আপনি এই ব্যাচে আগেই আবেদন করেছেন।' : ee.message);
+    const { error: pe } = await sb.from('payments').insert({ user_id: user.id, purpose: 'course', ref_id: en.id, amount_bdt: c.fee_bdt, method: $('m').value, trx_id: $('trx').value });
+    if (pe) return fail(pe.message);
+  }
+  alert('আবেদন জমা হয়েছে ✓ পেমেন্ট যাচাই করে অনুমোদন দেওয়া হবে ইনশাআল্লাহ।');
+  location.href = 'dashboard.html';
 };
