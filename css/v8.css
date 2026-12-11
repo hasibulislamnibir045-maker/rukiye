@@ -1,0 +1,79 @@
+/* ═══ v8: calm, minimal hero and a compact page bottom ═══ */
+
+/* ---- hero: only the words, two buttons and the director's picture ---- */
+.hero .float,.hero .ring,.hero .blob{display:none!important}
+.hero-in{padding:40px 20px 46px;max-width:980px;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:32px}
+.hero .pill{background:none;border:0;box-shadow:none;padding:0;margin:0 0 6px;font-size:.74rem;font-weight:600;color:#8a6414}
+.hero .bismillah{font-size:1rem;margin:0 0 2px;opacity:.85}
+.hero h1{font-size:clamp(1.5rem,3.2vw,2.3rem);line-height:1.4;margin:0}
+.hero-sub{font-size:.92rem;margin:8px 0 0;max-width:46ch}
+.hero .btns{margin-top:16px;gap:8px}
+.hero .btns .btn{padding:7px 18px;font-size:.84rem;border-radius:99px;border-width:1px;box-shadow:none;min-height:0}
+.hero .btn.shine::after{display:none}
+.hero .portrait{display:block;aspect-ratio:auto;width:100%;max-width:200px;margin:0 auto}
+.hero .portrait .photo{position:relative;inset:auto;width:100%;margin:0;aspect-ratio:100/128}
+.hero .portrait .nameplate{position:static;transform:none;width:auto;max-width:none;margin:8px 0 0;padding:0;background:none;border:0;box-shadow:none;text-align:center}
+.hero .nameplate b{display:block;font-size:.88rem;line-height:1.45;color:#06553f}
+.hero .nameplate small{display:block;font-size:.7rem;color:#6d7f76;white-space:normal}
+/* a banner photo stays behind the words as a soft background */
+.hero.has-photo::before{background:linear-gradient(90deg,rgba(253,250,240,.97),rgba(253,250,240,.9) 55%,rgba(253,250,240,.72))}
+.hero .dots{bottom:10px}
+.hero .dots button{width:16px;height:16px}
+
+/* counts: one slim line under the banner */
+.hstats{margin-top:10px!important;margin-bottom:10px;gap:6px}
+.hstats>div{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:6px 4px;border-radius:99px;box-shadow:none;border:1px solid #e6ddc2}
+.hstats .ic{width:16px;height:16px}.hstats b{font-size:.92rem}.hstats span{font-size:.72rem}
+.hstats[hidden]+.services-box{margin-top:10px}
+.hstats+.services-box{margin-top:0}
+
+/* ---- bottom: call to action, newsletter, footer ---- */
+.cta-band{padding:26px 0}
+.cta-band h2{font-size:1.2rem;margin:0}
+.cta-text{font-size:.85rem;margin:6px 0 10px}
+.cta-band .btns .btn,.cta-contact .btn{min-height:0;padding:5px 14px;font-size:.76rem;border-width:1px}
+.cta-contact p{font-size:.8rem;margin:0 0 6px}
+footer{background:linear-gradient(180deg,#04382b,#021f18);padding:18px 0 14px;border-top-width:2px}
+.news{padding-bottom:14px;margin-bottom:14px}
+footer .news h3{font-size:.92rem;margin:0}
+footer .news p{font-size:.74rem;margin:2px 0 0}
+footer .news input{padding:7px 14px;min-height:0}
+footer .news button{min-height:36px;padding:0 14px;font-size:.78rem}
+footer .foot-grid nav a{display:block;min-height:0;padding:3px 0;margin:0;line-height:1.5}
+footer .foot-grid nav b{display:block;margin-bottom:4px}
+footer .foot-grid .small{margin:4px 0 0;line-height:1.6}
+footer .copy{margin:12px 0 0;padding-top:10px;font-size:.68rem}
+
+@media(max-width:860px){
+  .hero-in{grid-template-columns:minmax(0,1.45fr) minmax(0,.55fr);gap:10px;padding:16px 14px 30px}
+  .hero .pill{font-size:.62rem;margin-bottom:2px}
+  .hero .bismillah{font-size:.78rem}
+  .hero h1{font-size:clamp(1.02rem,5vw,1.7rem)}
+  .hero-sub{font-size:.68rem;margin-top:4px}
+  .hero .btns{flex-direction:row;flex-wrap:wrap;margin-top:10px;gap:6px}
+  .hero .btns .btn{width:auto;padding:4px 11px;font-size:.66rem;border-radius:99px;text-align:center}
+  .hero .portrait{max-width:120px}
+  .hero .nameplate b{font-size:.6rem}.hero .nameplate small{font-size:.5rem}
+  .hero .photo .ar{font-size:1.2rem}
+  .hero.has-photo::before{background:rgba(253,250,240,.91)}
+  .hero .dots{bottom:4px}
+  .hstats{margin-top:6px!important}
+
+  .cta-band{padding:16px 0;text-align:center}
+  .cta-in{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+  .cta-band h2{font-size:.9rem}
+  .cta-text{font-size:.68rem;margin:4px 0 8px}
+  .cta-band .btns{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:5px}
+  .cta-band .btns .btn,.cta-contact .btn{width:auto;padding:3px 9px;font-size:.62rem}
+  .cta-contact p{font-size:.66rem;margin:0 0 4px}
+  footer{padding-top:12px}
+  footer .news{grid-template-columns:minmax(0,1fr);text-align:center;padding:0 12px 12px!important;gap:6px;margin-bottom:10px;background:none;border-radius:0}
+  footer .news h3{justify-content:center;font-size:.76rem}
+  footer .news p{font-size:.62rem}
+  footer .news input{font-size:16px;padding:5px 12px}
+  footer .foot-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;font-size:.62rem}
+  footer .foot-grid>div{grid-column:1/-1;text-align:center}
+  footer .foot-grid nav{text-align:center}
+  footer .foot-grid nav a{font-size:.62rem;padding:3px 0}
+  footer .copy{font-size:.58rem;padding:8px 12px 0;margin-top:8px}
+}

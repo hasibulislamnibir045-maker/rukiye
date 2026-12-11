@@ -1,6 +1,9 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>কোর্স ব্যবস্থাপনা</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css"></head><body>
 <div class="wrap">
+ <div class="card" id="quick" hidden><h3>২৫ দিনের কোর্স চালু করুন</h3>
+  <p>এখন ওয়েবসাইটে এই কোর্সটি কেনা যাচ্ছে না। ফি, আসন ও শুরুর তারিখ দিয়ে বোতাম চাপলেই ভর্তি খুলে যাবে।</p>
+  <form id="qf"><label for="qfee">কোর্স ফি (৳)</label><input id="qfee" type="number" min="0" required><label for="qseats">আসন সংখ্যা</label><input id="qseats" type="number" min="1" required><label for="qdate">ক্লাস শুরুর তারিখ</label><input id="qdate" type="date" required><button id="qgo">কোর্স চালু করুন</button></form></div>
  <div class="card"><h3>ভর্তির আবেদন</h3><div id="tabs"></div><div style="overflow-x:auto"><table id="en"></table></div></div>
  <div class="card"><h3>কোর্স ও ব্যাচ</h3><div id="clist"></div></div>
  <div class="card"><h3 id="cft">নতুন কোর্স</h3><form id="cf"><input id="ct" placeholder="কোর্সের নাম" required><textarea id="cd" rows="3" placeholder="বিবরণ"></textarea>

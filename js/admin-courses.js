@@ -42,6 +42,27 @@ $('rf').onsubmit = async e => {
   if (await guard(sb.from('class_sessions').insert(rows))) e.target.reset();
 };
 
+// one form that makes the 25-day course buyable: a published course plus its first batch
+const course25 = () => courses.find(c => c.duration_days === 25 && c.is_published) || courses.find(c => c.duration_days === 25);
+const buyable = () => courses.some(c => c.duration_days === 25 && c.is_published && batches.some(b => b.course_id === c.id));
+$('qf').onsubmit = async e => {
+  e.preventDefault(); $('qgo').disabled = true;
+  try {
+    const fee = +$('qfee').value, old = course25();
+    let id = old?.id;
+    if (old) { if (!(await guard(sb.from('courses').update({ is_published: true, fee_bdt: fee }).eq('id', id)))) return; }
+    else {
+      const { data: ps } = await sb.from('site_settings').select('key,value').in('key', ['course25_title', 'course25_intro']);
+      const s = Object.fromEntries((ps || []).map(r => [r.key, r.value]));
+      const { data, error } = await sb.from('courses').insert({ title: s.course25_title || '২৫ দিনের বিশেষ রুকইয়াহ কোর্স', description: s.course25_intro || '', fee_bdt: fee, duration_days: 25, is_published: true, slug: 'course-' + Date.now().toString(36) }).select().single();
+      if (error) return say('হয়নি: ' + error.message);
+      id = data.id;
+    }
+    if (!batches.some(b => b.course_id === id) && !(await guard(sb.from('batches').insert({ course_id: id, name: 'ব্যাচ ০১', starts_on: $('qdate').value, seats: +$('qseats').value })))) return load();
+    await load(); say('কোর্স চালু হয়েছে ✓ এখন ওয়েবসাইট থেকে ভর্তি হওয়া যাবে।');
+  } finally { $('qgo').disabled = false; }
+};
+
 async function load() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return location.href = 'login.html?next=admin-courses.html';
@@ -49,6 +70,8 @@ async function load() {
   courses = res[0].data || []; batches = res[1].data || [];
   $('bc').replaceChildren(...courses.map(c => { const o = el('option', c.title); o.value = c.id; return o; }));
   $('rb').replaceChildren(...batches.map(b => { const o = el('option', `${courses.find(c => c.id === b.course_id)?.title || ''} — ${b.name}`); o.value = b.id; return o; }));
+  $('quick').hidden = buyable();
+  if (course25() && !$('qfee').value) $('qfee').value = course25().fee_bdt;
   const box = $('clist'); box.replaceChildren();
   if (!courses.length) box.append(el('p', 'এখনো কোনো কোর্স নেই।'));
   courses.forEach(c => {
