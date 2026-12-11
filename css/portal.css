@@ -114,3 +114,8 @@ dialog::backdrop{background:rgba(3,39,31,.6);backdrop-filter:blur(3px)}
 /* course page: reel shaped on phones, wide box on computers */
 @media(max-width:860px){.course-video{aspect-ratio:9/16;max-width:300px;margin-inline:auto}}
 @media(min-width:861px){.course-video.reel{aspect-ratio:16/9;max-width:none}}
+
+.payinfo{background:#fbf3d9;border:1px solid #ead28f;border-radius:10px;padding:8px 10px;font-weight:600}
+
+.cls-row .block{display:block}
+.cls-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
