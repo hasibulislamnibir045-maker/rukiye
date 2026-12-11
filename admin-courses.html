@@ -1,17 +1,20 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>কোর্স ব্যবস্থাপনা</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css"></head><body>
 <div class="wrap">
+ <div class="ctabs" id="ctabs"></div>
  <div class="card" id="quick" hidden><h3>২৫ দিনের কোর্স চালু করুন</h3>
   <p>এখন ওয়েবসাইটে এই কোর্সটি কেনা যাচ্ছে না। ফি, আসন ও শুরুর তারিখ দিয়ে বোতাম চাপলেই ভর্তি খুলে যাবে।</p>
   <form id="qf"><label for="qfee">কোর্স ফি (৳)</label><input id="qfee" type="number" min="0" required><label for="qseats">আসন সংখ্যা</label><input id="qseats" type="number" min="1" required><label for="qdate">ক্লাস শুরুর তারিখ</label><input id="qdate" type="date" required><button id="qgo">কোর্স চালু করুন</button></form></div>
- <div class="card"><h3>ভর্তির আবেদন</h3><div id="tabs"></div><div style="overflow-x:auto"><table id="en"></table></div></div>
- <div class="card"><h3>কোর্স ও ব্যাচ</h3><div id="clist"></div></div>
- <div class="card"><h3 id="cft">নতুন কোর্স</h3><form id="cf"><input id="ct" placeholder="কোর্সের নাম" required><textarea id="cd" rows="3" placeholder="বিবরণ"></textarea>
+ <div class="card" data-tab="apply"><h3>ভর্তির আবেদন</h3><div id="tabs"></div><div style="overflow-x:auto"><table id="en"></table></div></div>
+ <div data-tab="courses"><div class="cgrid" id="clist"></div></div>
+ <div class="card" data-tab="students"><h3>কোর্সে শিক্ষার্থী যুক্ত করুন</h3><p class="hint">শিক্ষার্থী আগে ওয়েবসাইটে অ্যাকাউন্ট খুলবে, তারপর এখান থেকে তাকে ব্যাচে দিন।</p><form id="sf"><select id="su" required></select><select id="sb2" required></select><button>যুক্ত করুন</button></form></div>
+ <div class="card" data-tab="students"><h3>শিক্ষার্থী</h3><input id="sq" placeholder="নাম বা ফোন দিয়ে খুঁজুন"><div id="slist"></div></div>
+ <div class="card" data-tab="add"><h3 id="cft">নতুন কোর্স</h3><form id="cf"><input id="ct" placeholder="কোর্সের নাম" required><textarea id="cd" rows="3" placeholder="বিবরণ"></textarea>
   <input id="cv" type="url" placeholder="কোর্সের ভিডিও লিংক (Facebook / YouTube), ঐচ্ছিক">
   <input id="cfee" type="number" min="0" placeholder="ফি (৳)" required><input id="cdays" type="number" value="25" placeholder="কত দিনের কোর্স"><label><input type="checkbox" id="cp" style="width:auto"> প্রকাশ করুন</label><button id="cgo">কোর্স যোগ করুন</button> <button type="button" id="ccancel" hidden>বাতিল</button></form></div>
- <div class="card"><h3 id="bft">নতুন ব্যাচ (Zoom লিংকসহ)</h3><form id="bf"><select id="bc" required></select><input id="bn" placeholder="ব্যাচের নাম (যেমন: ব্যাচ ০১)" required>
+ <div class="card" data-tab="add"><h3 id="bft">নতুন ব্যাচ (Zoom লিংকসহ)</h3><form id="bf"><select id="bc" required></select><input id="bn" placeholder="ব্যাচের নাম (যেমন: ব্যাচ ০১)" required>
   <input id="bd" type="date"><input id="bs" type="number" min="0" placeholder="আসন সংখ্যা" required><input id="bz" placeholder="Zoom মিটিং লিংক"><input id="bnote" placeholder="নোট (যেমন: প্রতিদিন রাত ৯টা)"><button id="bgo">ব্যাচ যোগ করুন</button> <button type="button" id="bcancel" hidden>বাতিল</button></form></div>
- <div class="card"><h3>ক্লাস ক্যালেন্ডার: একসাথে রুটিন তৈরি</h3><form id="rf"><select id="rb" required></select>
+ <div class="card" data-tab="add"><h3>ক্লাস ক্যালেন্ডার: একসাথে রুটিন তৈরি</h3><form id="rf"><select id="rb" required></select>
   <label for="rd">প্রথম ক্লাসের তারিখ ও সময়</label><input id="rd" type="date" required><input id="rt" type="time" value="21:00" required>
   <input id="rn" type="number" min="1" max="100" value="25" placeholder="মোট কতটি ক্লাস" required><input id="rz" placeholder="Zoom লিংক"><label><input type="checkbox" id="rfri" style="width:auto"> শুক্রবার বাদ</label><button>রুটিন তৈরি করুন</button></form>
   <p><a href="admin-office.html?s=class">তৈরি হওয়া ক্লাস দেখুন ও বদলান →</a></p></div>

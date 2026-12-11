@@ -1,0 +1,59 @@
+/* ═══ v9: round gold frame with an eight-point star, standard-size banner, compact web footer ═══ */
+
+/* ---- director photo frame (banner, home card, profile page) ---- */
+.photo,.portrait .photo,.hero .portrait .photo,.owner-photo,.profile-card .owner-photo{-webkit-mask:none;mask:none;background:none;border:0;border-radius:50%;box-shadow:none;overflow:visible;aspect-ratio:1;position:relative;isolation:isolate}
+.photo img,.owner-photo img{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;-webkit-mask:none;mask:none;object-fit:cover;object-position:center top;border:3px solid #fff;box-sizing:border-box}
+.photo .ar,.owner-photo .ar{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:linear-gradient(160deg,#12925f,#04382b);color:#fbe7ae;margin:0}
+/* bright gold and green ring that keeps turning */
+.photo::before,.owner-photo::before{content:"";position:absolute;inset:-5px;z-index:-1;border-radius:50%;-webkit-mask:none;mask:none;background:conic-gradient(#ffe58a,#e5a50a,#12b76a,#ffe58a,#fff6c9,#e5a50a,#12b76a,#ffe58a);box-shadow:0 0 18px rgba(240,185,40,.65);animation:ringturn 6s linear infinite}
+/* eight-point Islamic star behind it */
+.photo::after,.owner-photo::after{content:"";position:absolute;inset:-17%;z-index:-2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23e0a416' stroke-width='1.1'%3E%3Crect x='17' y='17' width='66' height='66' rx='3'/%3E%3Crect x='17' y='17' width='66' height='66' rx='3' transform='rotate(45 50 50)'/%3E%3Ccircle cx='50' cy='50' r='48' stroke-dasharray='1 4.5' stroke-linecap='round' stroke-width='1.8'/%3E%3C/svg%3E") center/contain no-repeat;animation:ringturn 30s linear infinite reverse}
+@keyframes ringturn{to{transform:rotate(360deg)}}
+.photo img{animation:glow 2.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 26px 6px rgba(255,214,90,.75)}}
+#raqi .owner-photo{margin:8px}
+.profile-card .owner-photo{margin:26px auto 30px;width:min(200px,58%)}
+
+/* ---- banner: standard height, words closer together ---- */
+.hero-in{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);grid-template-areas:"left pic" "about pic";gap:6px 36px;padding:26px 20px 34px;align-content:center;min-height:380px}
+.hero-left{grid-area:left;align-self:end}
+.hero .portrait{grid-area:pic;max-width:210px}
+.hero-about{grid-area:about;align-self:start;margin:8px 0 0;font-size:.86rem;line-height:1.65;color:#40564c;max-width:62ch;text-align:justify}
+.hero h1{line-height:1.32}.hero-sub{margin-top:4px;line-height:1.55}.hero .btns{margin-top:10px}
+.hero .portrait .nameplate{margin-top:30px}
+.hero .nameplate b{font-size:1.12rem;font-weight:800;color:#04382b;line-height:1.35}
+.hero .nameplate small{font-weight:300;font-size:.74rem;color:#5c7168}
+.hero-slide{object-position:center}
+.owner h2,.profile-card h1{font-weight:800}
+.owner small,.profile-card small{font-weight:300}
+#raqi .owner-bio{-webkit-line-clamp:5}
+
+/* ---- web page bottom: low and wide ---- */
+@media(min-width:861px){
+  .cta-band{padding:18px 0}
+  .cta-in{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:center}
+  .cta-band h2{font-size:1.05rem}
+  .cta-text{font-size:.8rem;margin:3px 0 8px}
+  .cta-band .btns .btn,.cta-contact .btn{padding:3px 12px;font-size:.72rem}
+  footer{padding:10px 0 8px}
+  footer .news{padding:8px 14px!important;margin-bottom:10px;grid-template-columns:1fr 1fr;border-radius:12px}
+  footer .news h3{font-size:.84rem}footer .news p{font-size:.68rem;margin:0}
+  footer .news input{padding:4px 12px;font-size:.82rem}
+  footer .news button{min-height:30px;font-size:.74rem}
+  footer .foot-grid{grid-template-columns:1.3fr 1.5fr 1.2fr .8fr;gap:14px;font-size:.76rem;padding-bottom:0}
+  footer .foot-grid nav{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;align-content:start}
+  footer .foot-grid nav b{grid-column:1/-1;margin-bottom:2px}
+  footer .foot-grid nav a,footer .foot-grid .small{font-size:.74rem;padding:0;line-height:1.7}
+  footer .copy{margin-top:8px;padding-top:6px;font-size:.66rem}
+}
+
+@media(max-width:860px){
+  .hero-in{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);grid-template-areas:"left pic" "about about";gap:4px 14px;padding:16px 14px 22px;min-height:0;align-items:center}
+  .hero-left{align-self:center}
+  .hero .portrait{max-width:108px;margin-top:10px}
+  .hero .portrait .nameplate{margin-top:19px}
+  .hero .nameplate b{font-size:.72rem}.hero .nameplate small{font-size:.54rem}
+  .hero-about{font-size:.7rem;line-height:1.65;margin-top:8px}
+  #raqi .owner-bio{-webkit-line-clamp:4}
+  #raqi .owner-photo{margin:6px}
+}

@@ -1,0 +1,28 @@
+/* Student panel */
+.wrap.dsh{max-width:900px;padding-top:14px}
+.who{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;color:#fff;background:linear-gradient(120deg,var(--deep),var(--em) 60%,var(--em2));box-shadow:0 10px 26px rgba(6,78,59,.2)}
+.who p{margin:0}
+.who .av{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 1.4rem 'Anek Bangla',sans-serif;color:var(--deep);background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.who .wi{flex:1;min-width:0;line-height:1.45}.wi small{display:block;color:var(--gold2);font-size:.72rem}.wi b{display:block;font-size:1.1rem}.wi span{display:block;font-size:.74rem;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .wa{display:flex;flex-direction:column;gap:6px;flex:none}
+.wrap .chipb,.chipb{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px;font:600 .76rem 'Hind Siliguri',sans-serif;text-decoration:none;text-align:center;box-shadow:none;cursor:pointer}
+.chipb.gold{background:var(--gold2);border-color:var(--gold2);color:var(--deep)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 14px;padding-bottom:2px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;padding:6px 14px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--em);font-weight:600;font-size:.85rem;text-decoration:none}
+.tabs a.on{background:var(--em);border-color:var(--em);color:#fff}
+.dsh .sh{margin:18px 0 8px;font-size:1rem}
+.dsh .dstats{grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
+.dsh .stat{display:block;text-align:center;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 4px;color:var(--mute)}
+.dsh .stat b{display:block;color:var(--em);font-size:1.3rem;line-height:1.3}.dsh .stat span{font-size:.74rem}
+.cgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.dsh .card{padding:14px;border-radius:16px;margin:0 0 12px}.dsh .cgrid .card{margin:0}
+.ct{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.ct h3{margin:0;font-size:1rem}
+.st{flex:none;border-radius:99px;padding:1px 10px;font-size:.72rem;font-weight:700;background:#fff6e0;color:#8a5200}
+.st.approved{background:#dcf5e6;color:#06653f}.st.completed{background:#e5ecff;color:#2742a8}.st.rejected{background:#fde8e8;color:#a31616}
+.mu{display:block;color:var(--mute);font-size:.8rem}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.dsh .btn.fill,.dsh .btn.line,.dsh button{padding:6px 16px;font-size:.85rem}
+.btn.line{display:inline-block;border:1.5px solid var(--em2);color:var(--em);border-radius:99px;font-weight:600;text-decoration:none;background:#fff}
+.dsh .cls-row{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.empty{background:#fff;border:1px dashed #cfe0d6;border-radius:14px;padding:14px;text-align:center;color:var(--mute)}.empty p{margin:0 0 8px}.empty p:last-child{margin:0}
+.dsh form label{font-size:.82rem;font-weight:600}.dsh .msg{margin:8px 0 0;color:var(--em)}

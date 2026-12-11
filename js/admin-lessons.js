@@ -11,6 +11,23 @@ $('lf').onsubmit = async e => {
   e.preventDefault();
   if (await ok(sb.from('lessons').upsert({ course_id: $('c').value, day_no: +$('dn').value, title: $('tt').value, description: $('ds').value, notes: $('nt').value }, { onConflict: 'course_id,day_no' }))) { e.target.reset(); load(); }
 };
+// paste many classes at once: "title | video link | PDF link" per line
+$('bulk').onsubmit = async e => {
+  e.preventDefault();
+  const course_id = $('c').value; if (!course_id) return say('আগে একটি কোর্স যোগ করুন।');
+  const rows = $('blk').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(r => r[0]);
+  if (rows.some(r => r.slice(1).some(u => u && !/^https:\/\//.test(u)))) return say('সব লিংক https:// দিয়ে শুরু হতে হবে');
+  const { data: have } = await sb.from('lessons').select('day_no').eq('course_id', course_id);
+  const from = Math.max(0, ...(have || []).map(x => x.day_no));
+  const { data: made, error } = await sb.from('lessons').insert(rows.map((r, i) => ({ course_id, day_no: from + i + 1, title: r[0], description: '', notes: '' }))).select();
+  if (error || !made?.length) return say('হয়নি (অনুমতি আছে?): ' + (error?.message || ''));
+  const media = made.flatMap(l => {
+    const r = rows[l.day_no - from - 1];
+    return [['video', r[1]], ['pdf', r[2]]].filter(m => m[1]).map(([kind, url]) => ({ lesson_id: l.id, kind, url, title: '', provider: providerOf(url) }));
+  });
+  if (media.length && !(await ok(sb.from('media_links').insert(media)))) return load();
+  e.target.reset(); say(`${made.length}টি ক্লাস যোগ হয়েছে ✓`); load();
+};
 async function load() {
   const box = $('ls'); box.innerHTML = ''; if (!$('c').value) return;
   const { data: L } = await sb.from('lessons').select('*').eq('course_id', $('c').value).order('day_no');

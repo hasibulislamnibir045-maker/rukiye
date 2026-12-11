@@ -2,6 +2,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css"></head><body>
 <div class="wrap"><select id="c"></select>
  <div class="card"><h3>দিনের ক্লাস যোগ/সম্পাদনা (একই দিন নম্বর দিলে বদলে যাবে)</h3><form id="lf"><input id="dn" type="number" min="1" placeholder="দিন নম্বর (১–২৫)" required><input id="tt" placeholder="ক্লাসের শিরোনাম" required><textarea id="ds" rows="3" placeholder="ক্লাসের বিবরণ"></textarea><input id="nt" placeholder="গুরুত্বপূর্ণ নোট"><button>সংরক্ষণ</button></form></div>
+ <div class="card"><h3>একসাথে অনেক ক্লাস যোগ করুন</h3><p>প্রতি লাইনে একটি ক্লাস: <b>শিরোনাম | ভিডিও লিংক | PDF লিংক</b> (লিংক না থাকলে বাদ দিন)। দিন নম্বর নিজে থেকে বসবে।</p><form id="bulk"><textarea id="blk" rows="5" placeholder="রুকইয়াহ পরিচিতি | https://youtu.be/... | https://drive.google.com/..." required></textarea><button>সব যোগ করুন</button></form></div>
  <div id="ls"></div><p id="msg" class="err"></p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="js/config.js"></script>
 <script src="js/icons.js"></script><script src="js/media.js"></script><script src="js/admin-lessons.js"></script><script src="js/admin-shell.js"></script>
