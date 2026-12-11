@@ -1,52 +1,113 @@
+// Student panel: profile card on top, then simple tabs (overview, courses, routine, certificates, profile).
 const $ = id => document.getElementById(id);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-const ST = { pending: 'অনুমোদনের অপেক্ষায়', approved: 'চলমান', rejected: 'বাতিল হয়েছে — কোর্স পেজ থেকে আবার আবেদন করুন', completed: 'সম্পন্ন' };
-const out = el('a', 'btn fill', 'লগআউট'); out.href = '#'; out.style.marginLeft = 'auto';
-out.onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; };
-document.querySelector('.qa')?.append(out);
-(async () => {
-  const user = (await sb.auth.getUser()).data.user;
-  if (!user) return location.href = 'login.html?next=dashboard.html';
-  const { data: boss } = await sb.rpc('has_role', { r: 'super_admin' });
-  if (boss) { const a = el('a', 'btn fill', '⚙ অ্যাডমিন প্যানেল'); a.href = 'admin.html'; document.querySelector('.qa').prepend(a); }
-  const { data: p } = await sb.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
-  if (p?.full_name) $('hi').textContent = 'আসসালামু আলাইকুম, ' + p.full_name;
-  const { data: en } = await sb.from('enrollments').select('*').eq('user_id', user.id);
-  const mine = (en || []).map(x => x.id);
-  const [ev, cert, seen] = await Promise.all([
-    sb.from('events').select('id', { count: 'exact', head: true }).eq('is_active', true).gte('starts_at', new Date().toISOString()),
-    mine.length ? sb.from('certificates').select('id', { count: 'exact', head: true }).in('enrollment_id', mine) : { count: 0 },
-    sb.from('lesson_progress').select('lesson_id', { count: 'exact', head: true }).eq('user_id', user.id)]);
-  [['আমার কোর্স', mine.length], ['আসন্ন ইভেন্ট', ev.count], ['সার্টিফিকেট', cert.count], ['সম্পন্ন ক্লাস', seen.count]]
-    .forEach(([t, n]) => { const d = el('div'); d.append(el('span', null, t), el('b', null, (n || 0).toLocaleString('bn-BD'))); $('dstats').append(d); });
-  // class routine of the batches this student is approved for
-  const bids = (en || []).filter(x => ['approved', 'completed'].includes(x.status)).map(x => x.batch_id).filter(Boolean);
-  if (bids.length) {
-    const { data: ss } = await sb.from('class_sessions').select('*').in('batch_id', bids).neq('status', 'cancelled')
-      .gte('starts_at', new Date(Date.now() - 3 * 36e5).toISOString()).order('starts_at').limit(30);
-    if (ss?.length) { $('routine').replaceChildren(); ss.forEach(c => {
-      const row = el('div', 'cls-row'), info = el('div');
-      info.append(el('b', null, c.title), el('small', 'block', new Date(c.starts_at).toLocaleString('bn-BD', { weekday: 'short', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })));
-      row.append(info);
-      if (/^https:\/\//.test(c.zoom_url || '')) { const a = el('a', 'btn fill', 'যোগ দিন'); a.href = c.zoom_url; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
-      $('routine').append(row);
-    }); } else $('routine').replaceChildren(el('p', null, 'নতুন ক্লাসের তারিখ এখনো দেওয়া হয়নি।'));
+const link = (text, href, c) => { const a = el('a', c || 'btn fill', text); a.href = href; return a; };
+const bn = n => (n || 0).toLocaleString('bn-BD');
+const safe = u => /^https:\/\//.test(u || '');
+const ST = { pending: 'অপেক্ষায়', approved: 'চলমান', rejected: 'বাতিল', completed: 'সম্পন্ন' };
+const TABS = [['home', 'ওভারভিউ'], ['courses', 'আমার কোর্স'], ['routine', 'রুটিন'], ['certs', 'সার্টিফিকেট'], ['profile', 'প্রোফাইল']];
+let user, me = {}, boss = false, en = [], courses = [], batches = [], lessons = [], links = [], classes = [], certs = [], done = new Set(), events = 0;
+
+const open = e => ['approved', 'completed'].includes(e.status);
+const empty = (text, label, href) => { const d = el('div', 'empty'); d.append(el('p', null, text)); if (label) d.append(link(label, href)); return d; };
+const head = t => el('h3', 'sh', t);
+
+function courseCard(e) {
+  const c = courses.find(x => x.id === e.course_id) || {}, b = batches.find(x => x.id === e.batch_id);
+  const ls = lessons.filter(l => l.course_id === e.course_id), n = ls.filter(l => done.has(l.id)).length;
+  const card = el('div', 'card'), top = el('div', 'ct');
+  top.append(el('h3', null, c.title || 'কোর্স'), el('span', 'st ' + e.status, ST[e.status] || e.status)); card.append(top);
+  if (b) card.append(el('small', 'mu', `${b.name}${b.starts_on ? ' · শুরু ' + new Date(b.starts_on).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long' }) : ''}`));
+  if (open(e)) {
+    const bar = el('div', 'bar'), f = el('div'); f.style.width = ls.length ? n / ls.length * 100 + '%' : '0'; bar.append(f);
+    const acts = el('div', 'acts'); acts.append(link('ক্লাসে যান', 'learn.html?course=' + e.course_id));
+    const L = links.find(x => x.batch_id === e.batch_id);
+    if (safe(L?.zoom_url)) { const z = link('Zoom', L.zoom_url, 'btn line'); z.target = '_blank'; z.rel = 'noopener'; acts.append(z); }
+    card.append(bar, el('small', 'mu', `অগ্রগতি ${bn(n)} / ${bn(ls.length || c.duration_days || 25)} ক্লাস`), acts);
+    if (L?.note) card.append(el('small', 'mu', L.note));
+  } else if (e.status === 'pending') card.append(el('p', 'mu', 'পেমেন্ট যাচাই চলছে। অনুমোদন হলে ক্লাস খুলে যাবে।'));
+  else { const acts = el('div', 'acts'); acts.append(link('আবার আবেদন করুন', 'courses.html', 'btn line')); card.append(acts); }
+  return card;
+}
+const courseGrid = list => { const g = el('div', 'cgrid'); g.append(...list.map(courseCard)); return g; };
+
+function classRow(c) {
+  const row = el('div', 'cls-row'), info = el('div');
+  info.append(el('b', null, c.title), el('small', 'block', new Date(c.starts_at).toLocaleString('bn-BD', { weekday: 'short', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })));
+  row.append(info);
+  if (safe(c.zoom_url)) { const a = link('যোগ দিন', c.zoom_url); a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
+  return row;
+}
+
+const PANES = {
+  home(box) {
+    const stats = el('div', 'dstats');
+    [['courses', 'আমার কোর্স', en.length], ['courses', 'অপেক্ষায়', en.filter(e => e.status === 'pending').length], ['routine', 'আসন্ন ক্লাস', classes.length],
+      ['courses', 'সম্পন্ন ক্লাস', done.size], ['certs', 'সার্টিফিকেট', certs.length], ['home', 'আসন্ন ইভেন্ট', events]]
+      .forEach(([to, t, n]) => { const a = link('', '#' + to, 'stat'); a.append(el('b', null, bn(n)), el('span', null, t)); stats.append(a); });
+    box.append(stats, head('পরবর্তী ক্লাস'), classes[0] ? classRow(classes[0]) : empty('এখনো কোনো ক্লাসের তারিখ নেই।'));
+    box.append(head('আমার কোর্স'), en.length ? courseGrid(en) : empty('আপনি এখনো কোনো কোর্সে আবেদন করেননি।', 'কোর্স দেখুন', 'courses.html'));
+    const q = el('div', 'acts'); q.append(link('নতুন কোর্স', 'courses.html', 'btn line'), link('আমার অ্যাপয়েন্টমেন্ট', 'patient.html', 'btn line'), link('অ্যাপয়েন্টমেন্ট নিন', 'appointment.html', 'btn line'));
+    box.append(q);
+  },
+  courses(box) { box.append(en.length ? courseGrid(en) : empty('আপনি এখনো কোনো কোর্সে আবেদন করেননি।', 'কোর্স দেখুন', 'courses.html')); },
+  routine(box) { classes.length ? box.append(...classes.map(classRow)) : box.append(empty('ভর্তি অনুমোদন হলে এখানে ক্লাসের তারিখ ও Zoom লিংক দেখাবে।')); },
+  certs(box) {
+    if (!certs.length) return box.append(empty('এখনো কোনো সার্টিফিকেট নেই।'));
+    const a = el('div', 'acts'); certs.forEach(c => a.append(link('সার্টিফিকেট — ' + c.code, 'cert.html?code=' + c.code))); box.append(a);
+  },
+  profile(box) {
+    const form = (title, fields, label, submit) => {
+      const f = el('form', 'card'); f.append(el('h3', null, title));
+      fields.forEach(([id, text, value, type]) => { const l = el('label', null, text), i = el('input'); i.id = l.htmlFor = id; i.type = type || 'text'; i.value = value || ''; f.append(l, i); });
+      const msg = el('p', 'msg'); msg.setAttribute('role', 'status'); f.append(el('button', null, label), msg);
+      f.onsubmit = e => { e.preventDefault(); submit(msg); }; return f;
+    };
+    box.append(form('আমার তথ্য', [['p_name', 'নাম', me.full_name], ['p_phone', 'মোবাইল নম্বর', me.phone, 'tel']], 'সেভ করুন', async msg => {
+      const row = { full_name: $('p_name').value.trim(), phone: $('p_phone').value.trim() };
+      const { data, error } = await sb.from('profiles').update(row).eq('id', user.id).select();
+      if (error || !data?.length) return msg.textContent = 'সেভ হয়নি। অফিসে জানান।';
+      Object.assign(me, row); header(); msg.textContent = 'সেভ হয়েছে ✓';
+    }), form('পাসওয়ার্ড বদলান', [['w1', 'নতুন পাসওয়ার্ড', '', 'password'], ['w2', 'আবার লিখুন', '', 'password']], 'পাসওয়ার্ড বদলান', async msg => {
+      const a = $('w1').value;
+      if (a.length < 6 || a !== $('w2').value) return msg.textContent = 'দুই ঘরে একই, কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।';
+      const { error } = await sb.auth.updateUser({ password: a });
+      msg.textContent = error ? error.message : 'পাসওয়ার্ড বদলেছে ✓';
+    }));
   }
-  if (!en?.length) return $('list').append(el('p', null, 'আপনি এখনো কোনো কোর্সে আবেদন করেননি।'));
-  const [{ data: courses }, { data: lessons }, { data: prog }] = await Promise.all([
-    sb.from('courses').select('id,title'), sb.from('lessons').select('id,course_id'), sb.from('lesson_progress').select('lesson_id').eq('user_id', user.id)]);
-  const done = new Set((prog || []).map(x => x.lesson_id));
-  en.forEach(e => {
-    const c = (courses || []).find(x => x.id === e.course_id) || {}, ls = (lessons || []).filter(l => l.course_id === e.course_id);
-    const n = ls.filter(l => done.has(l.id)).length, card = el('div', 'card');
-    card.append(el('h3', null, c.title || 'কোর্স'), el('span', 'badge', ST[e.status]));
-    if (['approved', 'completed'].includes(e.status)) {
-      const bar = el('div', 'bar'), f = el('div'); f.style.width = ls.length ? n / ls.length * 100 + '%' : '0'; bar.append(f);
-      const go = el('a', 'btn fill', 'ক্লাসে যান'); go.href = 'learn.html?course=' + e.course_id; 
-      card.append(el('p', null, `অগ্রগতি: ${n} / ${ls.length || 25}`), bar, go);
-    }
-    $('list').append(card);
-  });
-  const { data: cs } = await sb.from('certificates').select('code,issued_on').in('enrollment_id', en.map(x => x.id));
-  if (cs?.length) { $('certs').innerHTML = ''; cs.forEach(c => { const a = el('a', 'btn fill', 'সার্টিফিকেট দেখুন — ' + c.code); a.href = 'cert.html?code=' + c.code; a.style.margin = '4px'; $('certs').append(a); }); }
+};
+
+function header() {
+  const name = me.full_name || user.email || 'শিক্ষার্থী', info = el('div', 'wi'), acts = el('div', 'wa');
+  info.append(el('small', null, 'আসসালামু আলাইকুম'), el('b', null, name), el('span', null, [me.phone, user.email].filter(Boolean).join(' · ')));
+  if (boss) acts.append(link('⚙ অ্যাডমিন', 'admin.html', 'chipb gold'));
+  const out = el('button', 'chipb', 'লগআউট'); out.type = 'button';
+  out.onclick = async () => { await sb.auth.signOut(); location.href = 'index.html'; };
+  acts.append(out);
+  $('who').replaceChildren(el('span', 'av', name[0].toUpperCase()), info, acts);
+}
+function draw() {
+  const k = PANES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+  $('tabs').replaceChildren(...TABS.map(([t, l]) => link(l, '#' + t, t === k ? 'on' : '')));
+  $('tabs').querySelectorAll('a').forEach(a => a.classList.remove('btn', 'fill'));
+  $('pane').replaceChildren(); PANES[k]($('pane'));
+}
+
+(async () => {
+  user = (await sb.auth.getUser()).data.user;
+  if (!user) return location.href = 'login.html?next=dashboard.html';
+  const rows = async q => (await q).data || [];
+  boss = (await sb.rpc('has_role', { r: 'super_admin' })).data === true;
+  me = (await sb.from('profiles').select('full_name,phone').eq('id', user.id).maybeSingle()).data || {};
+  en = await rows(sb.from('enrollments').select('*').eq('user_id', user.id));
+  const approved = en.filter(open).map(e => e.batch_id).filter(Boolean);
+  [courses, batches, lessons] = await Promise.all([rows(sb.from('courses').select('*')), rows(sb.from('batches').select('*')), rows(sb.from('lessons').select('id,course_id'))]);
+  done = new Set((await rows(sb.from('lesson_progress').select('lesson_id').eq('user_id', user.id))).map(x => x.lesson_id));
+  events = (await sb.from('events').select('id', { count: 'exact', head: true }).eq('is_active', true).gte('starts_at', new Date().toISOString())).count || 0;
+  if (en.length) certs = await rows(sb.from('certificates').select('code,issued_on').in('enrollment_id', en.map(e => e.id)));
+  if (approved.length) {
+    links = await rows(sb.from('batch_links').select('*').in('batch_id', approved));
+    classes = await rows(sb.from('class_sessions').select('*').in('batch_id', approved).neq('status', 'cancelled').gte('starts_at', new Date(Date.now() - 3 * 36e5).toISOString()).order('starts_at').limit(30));
+  }
+  header(); draw(); addEventListener('hashchange', draw);
 })();

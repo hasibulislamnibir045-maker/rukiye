@@ -23,6 +23,7 @@ const GROUPS = [
 ];
 // fields the site understands that may not have a database row yet
 const EXTRA = [
+  { key: 'hero_about', label: 'হিরো: আমাদের সম্পর্কে বিস্তারিত (৩–৪ লাইন)', kind: 'longtext' },
   { key: 'pay_bkash', label: 'bKash নম্বর (শিক্ষার্থী এখানে টাকা পাঠাবে)', kind: 'text' },
   { key: 'pay_nagad', label: 'Nagad নম্বর', kind: 'text' },
   { key: 'pay_note', label: 'পেমেন্টের নির্দেশনা', kind: 'longtext' },

@@ -1,13 +1,22 @@
 const $ = id => document.getElementById(id), say = t => $('msg').textContent = t || '';
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
 const ST = { pending: 'অপেক্ষায়', approved: 'অনুমোদিত', rejected: 'বাতিল', completed: 'সম্পন্ন' };
-let courses = [], batches = [], editCourse = null, editBatch = null, filter = 'pending';
+let enrolls = [], people = [], courses = [], batches = [], editCourse = null, editBatch = null, filter = 'pending';
 
 // .select() so that a write blocked by the database rules (0 rows, no error) is reported too
 async function guard(q) { const { data, error } = await q.select(); if (error || !data?.length) { say('হয়নি (অনুমতি আছে?)' + (error ? ': ' + error.message : '')); return false; } say('সংরক্ষণ হয়েছে ✓'); return true; }
 const btn = (label, fn) => { const b = el('button', label, 'btn-s'); b.type = 'button'; b.style.margin = '2px'; b.onclick = fn; return b; };
 const badLink = u => u && !/^https:\/\//.test(u);
 
+// the page is split into tabs so only one job is on screen at a time
+const CTABS = [['courses', 'সব কোর্স'], ['apply', 'ভর্তির আবেদন'], ['students', 'শিক্ষার্থী'], ['add', '+ নতুন যোগ']];
+function showTab(k, waiting) {
+  $('ctabs').replaceChildren(...CTABS.map(([t, l]) => { const b = btn(l, () => showTab(t)); b.dataset.t = t; if (t === k) b.classList.add('on'); return b; }));
+  document.querySelectorAll('[data-tab]').forEach(x => { x.hidden = x.dataset.tab !== k; });
+  badge();
+}
+let waitingCount = 0;
+function badge() { const b = $('ctabs').querySelector('[data-t="apply"]'); if (b && waitingCount) b.textContent = `ভর্তির আবেদন (${waitingCount.toLocaleString('bn-BD')})`; }
 function resetCourse() { editCourse = null; $('cf').reset(); $('cft').textContent = 'নতুন কোর্স'; $('cgo').textContent = 'কোর্স যোগ করুন'; $('ccancel').hidden = true; }
 function resetBatch() { editBatch = null; $('bf').reset(); $('bft').textContent = 'নতুন ব্যাচ (Zoom লিংকসহ)'; $('bgo').textContent = 'ব্যাচ যোগ করুন'; $('bcancel').hidden = true; }
 $('ccancel').onclick = resetCourse; $('bcancel').onclick = resetBatch;
@@ -71,28 +80,68 @@ async function load() {
   $('bc').replaceChildren(...courses.map(c => { const o = el('option', c.title); o.value = c.id; return o; }));
   $('rb').replaceChildren(...batches.map(b => { const o = el('option', `${courses.find(c => c.id === b.course_id)?.title || ''} — ${b.name}`); o.value = b.id; return o; }));
   $('quick').hidden = buyable();
+  $('sb2').replaceChildren(...batches.map(b => { const o = el('option', `${courses.find(c => c.id === b.course_id)?.title || ''} — ${b.name}`); o.value = b.id; return o; }));
   if (course25() && !$('qfee').value) $('qfee').value = course25().fee_bdt;
+  await loadEnrollments();
+  const [{ data: ls }] = await Promise.all([sb.from('lessons').select('id,course_id')]);
+  drawCourses(ls || []);
+}
+
+function drawCourses(lessons) {
   const box = $('clist'); box.replaceChildren();
-  if (!courses.length) box.append(el('p', 'এখনো কোনো কোর্স নেই।'));
+  const bn = n => n.toLocaleString('bn-BD');
+  if (!courses.length) box.append(el('p', 'এখনো কোনো কোর্স নেই। "+ নতুন যোগ" থেকে যোগ করুন।'));
   courses.forEach(c => {
-    const r = el('div', null, 'row'); r.append(el('b', `${c.title} (৳${c.fee_bdt}) — ${c.is_published ? 'প্রকাশিত' : 'খসড়া'}`));
-    const lessons = el('a', 'ক্লাস ও PDF', 'btn-s'); lessons.href = 'admin-lessons.html?course=' + c.id;
-    r.append(btn('সম্পাদনা', () => {
+    const card = el('div', null, 'card course'), mine = enrolls.filter(x => x.course_id === c.id), bs = batches.filter(b => b.course_id === c.id);
+    const n = lessons.filter(l => l.course_id === c.id).length, total = c.duration_days || 0;
+    const top = el('div', null, 'chead'); top.append(el('h3', c.title), el('span', c.is_published ? 'ওয়েবে আছে' : 'লুকানো', 'pill' + (c.is_published ? ' ok' : '')));
+    const stats = el('div', null, 'mini4');
+    [['শিক্ষার্থী', mine.filter(x => x.status === 'approved' || x.status === 'completed').length], ['অপেক্ষায়', mine.filter(x => x.status === 'pending').length], ['ক্লাস', n], ['ব্যাচ', bs.length]]
+      .forEach(([t, v]) => { const s = el('span', t); s.prepend(el('b', bn(v))); stats.append(s); });
+    const bar = el('div', null, 'prog'), fill = el('i'); fill.style.width = total ? Math.min(100, n / total * 100) + '%' : '0'; bar.append(fill);
+    const lessonsLink = el('a', 'ক্লাস ও PDF', 'btn-s'); lessonsLink.href = 'admin-lessons.html?course=' + c.id;
+    const view = el('a', 'পেজ দেখুন', 'btn-s'); view.href = 'courses.html';
+    const acts = el('div', null, 'cacts');
+    acts.append(lessonsLink, btn('রুটিন', () => { showTab('add'); if (bs[0]) $('rb').value = bs[0].id; $('rf').scrollIntoView({ behavior: 'smooth' }); }), btn('সম্পাদনা', () => {
       editCourse = c; $('ct').value = c.title; $('cd').value = c.description || ''; $('cv').value = c.video_url || ''; $('cfee').value = c.fee_bdt; $('cdays').value = c.duration_days; $('cp').checked = c.is_published;
-      $('cft').textContent = 'কোর্স সম্পাদনা'; $('cgo').textContent = 'আপডেট করুন'; $('ccancel').hidden = false; $('cf').scrollIntoView({ behavior: 'smooth' });
-    }), btn(c.is_published ? 'লুকান' : 'প্রকাশ করুন', async () => { if (await guard(sb.from('courses').update({ is_published: !c.is_published }).eq('id', c.id))) load(); }), lessons);
-    box.append(r);
-    batches.filter(b => b.course_id === c.id).forEach(b => {
-      const line = el('div', null, 'row'); line.append(el('span', `↳ ${b.name} · শুরু ${b.starts_on || '—'} · আসন ${b.seats}`), btn('ব্যাচ সম্পাদনা', async () => {
+      $('cft').textContent = 'কোর্স সম্পাদনা'; $('cgo').textContent = 'আপডেট করুন'; $('ccancel').hidden = false; showTab('add'); $('cf').scrollIntoView({ behavior: 'smooth' });
+    }), btn(c.is_published ? 'লুকান' : 'প্রকাশ করুন', async () => { if (await guard(sb.from('courses').update({ is_published: !c.is_published }).eq('id', c.id))) load(); }), view);
+    card.append(top, el('small', `ফি ৳${c.fee_bdt} · ${bn(total)} দিন`), stats, bar, acts);
+    bs.forEach(b => {
+      const line = el('div', null, 'row bline'); line.append(el('span', `${b.name} · শুরু ${b.starts_on || '—'} · আসন ${b.seats}`), btn('বদলান', async () => {
         const { data: L } = await sb.from('batch_links').select('*').eq('batch_id', b.id).maybeSingle();
         editBatch = b; $('bc').value = b.course_id; $('bn').value = b.name; $('bd').value = b.starts_on || ''; $('bs').value = b.seats; $('bz').value = L?.zoom_url || ''; $('bnote').value = L?.note || '';
-        $('bft').textContent = 'ব্যাচ সম্পাদনা'; $('bgo').textContent = 'আপডেট করুন'; $('bcancel').hidden = false; $('bf').scrollIntoView({ behavior: 'smooth' });
+        $('bft').textContent = 'ব্যাচ সম্পাদনা'; $('bgo').textContent = 'আপডেট করুন'; $('bcancel').hidden = false; showTab('add'); $('bf').scrollIntoView({ behavior: 'smooth' });
       }));
-      box.append(line);
+      card.append(line);
     });
+    box.append(card);
   });
-  loadEnrollments();
 }
+
+// every registered person with the courses they are in
+function drawStudents() {
+  const q = $('sq').value.trim().toLowerCase(), box = $('slist'); box.replaceChildren();
+  const list = people.filter(p => !q || `${p.full_name || ''} ${p.phone || ''}`.toLowerCase().includes(q));
+  if (!list.length) box.append(el('p', 'কাউকে পাওয়া যায়নি।'));
+  list.slice(0, 100).forEach(p => {
+    const item = el('div', null, 'stu'); item.append(el('b', p.full_name || '(নাম নেই)'), el('small', p.phone || ''));
+    enrolls.filter(x => x.user_id === p.id).forEach(x => {
+      const line = el('div', null, 'row bline');
+      line.append(el('span', `${courses.find(c => c.id === x.course_id)?.title || ''} · ${ST[x.status] || x.status}`),
+        x.status === 'approved' ? btn('বন্ধ করুন', () => decide(x, null, 'rejected')) : btn('চালু করুন', () => decide(x, null, 'approved')));
+      item.append(line);
+    });
+    box.append(item);
+  });
+}
+$('sq').oninput = drawStudents;
+$('sf').onsubmit = async e => {
+  e.preventDefault();
+  const user_id = $('su').value, b = batches.find(x => x.id === $('sb2').value); if (!b) return say('আগে একটি ব্যাচ যোগ করুন।');
+  const old = enrolls.find(x => x.user_id === user_id && x.batch_id === b.id);
+  if (await guard(old ? sb.from('enrollments').update({ status: 'approved' }).eq('id', old.id) : sb.from('enrollments').insert({ user_id, course_id: b.course_id, batch_id: b.id, status: 'approved' }))) load();
+};
 
 // one button confirms the student and the money together
 async function decide(x, payment, status) {
@@ -104,10 +153,13 @@ async function decide(x, payment, status) {
 
 async function loadEnrollments() {
   const { data: en } = await sb.from('enrollments').select('*').order('created_at', { ascending: false });
-  const ids = [...new Set((en || []).map(x => x.user_id))];
   const [{ data: pr }, { data: pay }] = await Promise.all([
-    sb.from('profiles').select('id,full_name,phone').in('id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']),
+    sb.from('profiles').select('id,full_name,phone'),
     sb.from('payments').select('*').eq('purpose', 'course').order('created_at', { ascending: false })]);
+  enrolls = en || []; people = pr || [];
+  waitingCount = enrolls.filter(x => x.status === 'pending').length; badge();
+  $('su').replaceChildren(...people.map(p => { const o = el('option', `${p.full_name || '(নাম নেই)'} ${p.phone || ''}`); o.value = p.id; return o; }));
+  drawStudents();
   $('tabs').replaceChildren(...[['pending', 'অপেক্ষায়'], ['approved', 'অনুমোদিত'], ['completed', 'সম্পন্ন'], ['rejected', 'বাতিল']].map(([k, label]) => {
     const b = btn(`${label} (${(en || []).filter(x => x.status === k).length.toLocaleString('bn-BD')})`, () => { filter = k; loadEnrollments(); });
     if (k === filter) b.classList.add('on'); return b;
@@ -128,4 +180,5 @@ async function loadEnrollments() {
     tr.append(td); tb.append(tr);
   });
 }
+showTab('courses');
 load();

@@ -94,3 +94,19 @@ body.ashell{padding-left:236px}
 
 #tabs .btn-s.on{background:#04382b;color:#fff}
 td.pre{white-space:pre-line}
+
+/* course page: tabs and course cards */
+.ctabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
+.wrap .ctabs button{flex:none;background:#fff;color:var(--brand);border:1px solid var(--line);margin:0!important;padding:7px 14px;font-size:.88rem;font-weight:600}
+.wrap .ctabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+[data-tab][hidden]{display:none!important}
+.wrap .cgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));align-items:start}
+.wrap .card.course{margin:0;padding:14px}
+.chead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.chead h3{margin:0;font-size:1rem}
+.pill{flex:none;border-radius:99px;padding:1px 10px;font-size:.72rem;font-weight:700;background:#fdeee0;color:#9a4d06}.pill.ok{background:#dcf5e6;color:#06653f}
+.mini4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 8px;text-align:center}
+.mini4 span{background:var(--cream);border-radius:10px;padding:5px 2px;font-size:.7rem;color:var(--muted)}.mini4 b{display:block;font-size:1.05rem;color:var(--brand)}
+.prog{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:10px}.prog i{display:block;height:100%;background:var(--teal)}
+.cacts{display:flex;flex-wrap:wrap;gap:6px}.wrap .cacts .btn-s{margin:0!important;padding:5px 12px;font-size:.78rem;text-decoration:none;color:#fff}
+.bline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem;padding:6px 0;margin-top:8px}.wrap .bline button{padding:3px 12px;font-size:.74rem;flex:none}
+.stu{border-top:1px solid var(--line);padding:8px 0}.stu small{display:block;color:var(--muted)}.hint{font-size:.82rem;color:var(--muted)}
