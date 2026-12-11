@@ -11,7 +11,15 @@ let user, picked, pay = {};
   const list = $('list');
   const { data: ps } = await sb.from('site_settings').select('key,value').in('key', ['pay_bkash', 'pay_nagad', 'pay_note']);
   pay = Object.fromEntries((ps || []).map(r => [r.key, r.value]));
-  if (!courses?.length) list.append(el('p', null, 'এখনো কোনো কোর্স প্রকাশিত হয়নি।'));
+  if (!courses?.length) {
+    const box = el('div', 'card'), a = el('a', 'btn fill', 'ভর্তি সম্পর্কে যোগাযোগ করুন'); a.href = 'appointment.html?service=' + encodeURIComponent('২৫ দিনের কোর্স');
+    box.append(el('h3', null, '২৫ দিনের বিশেষ কোর্স'), el('p', null, 'অনলাইন ভর্তি শিগগিরই খুলবে ইনশাআল্লাহ।'), a); list.append(box);
+  }
+  // the admin sees why nothing can be bought, with a way to fix it
+  const open25 = (courses || []).some(c => c.duration_days === 25 && (batches || []).some(b => b.course_id === c.id));
+  if (user && !open25 && (await sb.rpc('has_role', { r: 'super_admin' })).data === true) {
+    const a = el('a', 'btn fill', 'অ্যাডমিন: ২৫ দিনের কোর্স চালু করুন →'); a.href = 'admin-courses.html'; list.before(a);
+  }
   for (const c of courses || []) {
     const card = el('div', 'card');
     card.append(el('h3', null, c.title), el('p', 'pre', c.description || ''), el('p', null, `ফি: ৳${c.fee_bdt} · ${c.duration_days} দিনের কোর্স`));
