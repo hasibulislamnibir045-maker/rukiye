@@ -28,7 +28,9 @@ let user, picked, pay = {};
       box.append(fbVideo(c.video_url) ? fbFrame(c.video_url) : embedNode(c.video_url));
       card.querySelector('h3').after(box);
     }
-    for (const b of (batches || []).filter(x => x.course_id === c.id)) {
+    const ended = b => b.starts_on && new Date(b.starts_on).getTime() + (c.duration_days || 25) * 864e5 < Date.now();
+    const mineIn = b => mine.some(m => m.batch_id === b.id);
+    for (const b of (batches || []).filter(x => x.course_id === c.id && (!ended(x) || mineIn(x))).sort((p, q) => (p.starts_on || '').localeCompare(q.starts_on || ''))) {
       const { data: left } = await sb.rpc('batch_open_seats', { b: b.id });
       const row = el('div', 'row');
       row.append(el('span', null, `${b.name} · শুরু: ${b.starts_on || '—'} · খালি আসন: ${left}`));

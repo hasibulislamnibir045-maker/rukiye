@@ -80,6 +80,7 @@ async function load() {
   $('bc').replaceChildren(...courses.map(c => { const o = el('option', c.title); o.value = c.id; return o; }));
   $('rb').replaceChildren(...batches.map(b => { const o = el('option', `${courses.find(c => c.id === b.course_id)?.title || ''} — ${b.name}`); o.value = b.id; return o; }));
   $('quick').hidden = buyable();
+  $('nbc').replaceChildren(...courses.map(c => { const o = el('option', c.title); o.value = c.id; return o; })); suggestNext();
   $('sb2').replaceChildren(...batches.map(b => { const o = el('option', `${courses.find(c => c.id === b.course_id)?.title || ''} — ${b.name}`); o.value = b.id; return o; }));
   if (course25() && !$('qfee').value) $('qfee').value = course25().fee_bdt;
   await loadEnrollments();
@@ -102,7 +103,7 @@ function drawCourses(lessons) {
     const lessonsLink = el('a', 'ক্লাস ও PDF', 'btn-s'); lessonsLink.href = 'admin-lessons.html?course=' + c.id;
     const view = el('a', 'পেজ দেখুন', 'btn-s'); view.href = 'courses.html';
     const acts = el('div', null, 'cacts');
-    acts.append(lessonsLink, btn('রুটিন', () => { showTab('add'); if (bs[0]) $('rb').value = bs[0].id; $('rf').scrollIntoView({ behavior: 'smooth' }); }), btn('সম্পাদনা', () => {
+    acts.append(lessonsLink, btn('পরের ব্যাচ', () => { showTab('add'); $('nbc').value = c.id; suggestNext(); $('nb').scrollIntoView({ behavior: 'smooth' }); }), btn('রুটিন', () => { showTab('add'); if (bs[0]) $('rb').value = bs[0].id; $('rf').scrollIntoView({ behavior: 'smooth' }); }), btn('সম্পাদনা', () => {
       editCourse = c; $('ct').value = c.title; $('cd').value = c.description || ''; $('cv').value = c.video_url || ''; $('cfee').value = c.fee_bdt; $('cdays').value = c.duration_days; $('cp').checked = c.is_published;
       $('cft').textContent = 'কোর্স সম্পাদনা'; $('cgo').textContent = 'আপডেট করুন'; $('ccancel').hidden = false; showTab('add'); $('cf').scrollIntoView({ behavior: 'smooth' });
     }), btn(c.is_published ? 'লুকান' : 'প্রকাশ করুন', async () => { if (await guard(sb.from('courses').update({ is_published: !c.is_published }).eq('id', c.id))) load(); }), view);
@@ -118,6 +119,34 @@ function drawCourses(lessons) {
     box.append(card);
   });
 }
+
+// the next batch of the same course: copies Zoom link, note and the class routine, shifted to the new start date
+const lastBatch = id => batches.filter(b => b.course_id === id).sort((a, b) => (a.starts_on || '').localeCompare(b.starts_on || '')).pop();
+function suggestNext() {
+  const c = courses.find(x => x.id === $('nbc').value), last = c && lastBatch(c.id); if (!last) return;
+  const d = new Date(last.starts_on || Date.now()); d.setDate(d.getDate() + (c.duration_days || 25));
+  $('nbd').value = d.toISOString().slice(0, 10); $('nbs').value = last.seats;
+}
+$('nbc').onchange = suggestNext;
+$('nb').onsubmit = async e => {
+  e.preventDefault(); $('nbgo').disabled = true;
+  try {
+    const c = courses.find(x => x.id === $('nbc').value), last = lastBatch(c.id), start = $('nbd').value;
+    const n = batches.filter(b => b.course_id === c.id).length + 1;
+    const { data: nb, error } = await sb.from('batches').insert({ course_id: c.id, name: 'ব্যাচ ' + n.toLocaleString('bn-BD', { minimumIntegerDigits: 2 }), starts_on: start, seats: +$('nbs').value }).select().single();
+    if (error) return say('হয়নি: ' + error.message);
+    if (last) {
+      const { data: L } = await sb.from('batch_links').select('*').eq('batch_id', last.id).maybeSingle();
+      if (L) await guard(sb.from('batch_links').upsert({ batch_id: nb.id, zoom_url: L.zoom_url, note: L.note }));
+      if ($('nbr').checked && last.starts_on) {
+        const { data: cs } = await sb.from('class_sessions').select('*').eq('batch_id', last.id).order('starts_at');
+        const shift = new Date(start) - new Date(last.starts_on);
+        if (cs?.length) await guard(sb.from('class_sessions').insert(cs.map(x => ({ batch_id: nb.id, title: x.title, zoom_url: x.zoom_url, starts_at: new Date(new Date(x.starts_at).getTime() + shift).toISOString() }))));
+      }
+    }
+    say(`${nb.name} চালু হয়েছে ✓ ওয়েবসাইটে ভর্তি খুলেছে।`); await load(); showTab('courses');
+  } finally { $('nbgo').disabled = false; }
+};
 
 // every registered person with the courses they are in
 function drawStudents() {
