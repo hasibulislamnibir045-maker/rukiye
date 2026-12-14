@@ -1,0 +1,17 @@
+/* ═══ v10: phone hero shows the director large and clear ═══ */
+@media(max-width:700px){
+  .hero-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"pic" "left" "about";gap:6px;padding:38px 16px 24px;text-align:center;justify-items:center}
+  .hero .portrait{width:min(62vw,230px);max-width:none;margin:6px auto 0}
+  .hero .portrait .nameplate{margin-top:22px}
+  .hero .nameplate b{font-size:1.15rem}
+  .hero .nameplate small{font-size:.74rem}
+  .hero-left{align-self:auto;text-align:center}
+  .hero-sub{margin-left:auto;margin-right:auto;font-size:.8rem}
+  .hero h1{font-size:clamp(1.15rem,6vw,1.6rem)}
+  .hero .btns{justify-content:center}
+  .hero .btns .btn{font-size:.76rem;padding:6px 14px}
+  .hero-about{font-size:.76rem;text-align:center}
+  .hero .photo img{border-width:4px}
+}
+@media(min-width:701px){.hero .portrait{max-width:190px}.hero .portrait .nameplate{margin-top:28px}.hero .nameplate b{font-size:1.05rem}}
+@media(max-width:700px){.profile-card .owner-photo{width:min(64vw,230px)}}

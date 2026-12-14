@@ -27,7 +27,8 @@ async function show(cat, sub) {
   if (!data.length) return note('এই বিভাগে শিগগিরই বিষয়বস্তু যোগ করা হবে ইনশাআল্লাহ।');
   box.innerHTML = '';
   data.forEach(r => {
-    const c = el('article', 'card');
+    const text = r.arabic || r.translation || r.description || r.answer || r.pronunciation;
+    const c = el('article', text ? 'card' : 'card file');
     c.append(el('h3', null, r.title || r.question));
     const from = !sub && r.category_id !== cat.id && all.find(x => x.id === r.category_id);
     if (from) c.append(el('p', 'small', from.name));

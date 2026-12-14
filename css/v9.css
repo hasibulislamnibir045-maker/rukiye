@@ -73,3 +73,10 @@
 .hero .nameplate b{font-size:.98rem}
 .hero .nameplate small{font-size:.7rem}
 @media(max-width:700px){.hero-in{min-height:0}.hero .portrait{max-width:92px;margin-top:8px}.hero .portrait .nameplate{margin-top:16px}}
+
+/* ---- library: a folder of many files stays tidy ---- */
+.card.file{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;margin:0 0 8px}
+.card.file h3{flex:1 1 180px;margin:0;font-size:.95rem}
+.card.file audio{flex:1 1 220px;height:34px;max-width:100%}
+.card.file .more{margin:0;white-space:nowrap}
+.card.file .card-img{width:100%;max-height:240px;object-fit:cover}
