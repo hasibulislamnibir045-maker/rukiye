@@ -29,7 +29,21 @@ function courseCard(e) {
   else { const acts = el('div', 'acts'); acts.append(link('আবার আবেদন করুন', 'courses.html', 'btn line')); card.append(acts); }
   return card;
 }
-const courseGrid = list => { const g = el('div', 'cgrid'); g.append(...list.map(courseCard)); return g; };
+// one card per course; every batch the student joined is listed inside it
+const courseGrid = list => {
+  const g = el('div', 'cgrid'), ids = [...new Set(list.map(e => e.course_id))];
+  ids.forEach(id => {
+    const mine = list.filter(e => e.course_id === id).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+    const main = mine.find(e => e.status === 'approved') || mine.find(e => e.status === 'pending') || mine[0], card = courseCard(main);
+    if (mine.length > 1) {
+      const hist = el('div', 'bhist'); hist.append(el('small', 'mu', 'আমার ব্যাচ'));
+      mine.forEach(e => { const b = batches.find(x => x.id === e.batch_id), r = el('div', 'bl'); r.append(el('span', null, b?.name || 'ব্যাচ'), el('span', 'st ' + e.status, ST[e.status] || e.status)); hist.append(r); });
+      card.append(hist);
+    }
+    g.append(card);
+  });
+  return g;
+};
 
 function classRow(c) {
   const row = el('div', 'cls-row'), info = el('div');
@@ -42,7 +56,7 @@ function classRow(c) {
 const PANES = {
   home(box) {
     const stats = el('div', 'dstats');
-    [['courses', 'আমার কোর্স', en.length], ['courses', 'অপেক্ষায়', en.filter(e => e.status === 'pending').length], ['routine', 'আসন্ন ক্লাস', classes.length],
+    [['courses', 'আমার কোর্স', new Set(en.map(e => e.course_id)).size], ['courses', 'অপেক্ষায়', en.filter(e => e.status === 'pending').length], ['routine', 'আসন্ন ক্লাস', classes.length],
       ['courses', 'সম্পন্ন ক্লাস', done.size], ['certs', 'সার্টিফিকেট', certs.length], ['home', 'আসন্ন ইভেন্ট', events]]
       .forEach(([to, t, n]) => { const a = link('', '#' + to, 'stat'); a.append(el('b', null, bn(n)), el('span', null, t)); stats.append(a); });
     box.append(stats, head('পরবর্তী ক্লাস'), classes[0] ? classRow(classes[0]) : empty('এখনো কোনো ক্লাসের তারিখ নেই।'));

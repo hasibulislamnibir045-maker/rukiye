@@ -103,7 +103,7 @@ function drawCourses(lessons) {
     const lessonsLink = el('a', 'ক্লাস ও PDF', 'btn-s'); lessonsLink.href = 'admin-lessons.html?course=' + c.id;
     const view = el('a', 'পেজ দেখুন', 'btn-s'); view.href = 'courses.html';
     const acts = el('div', null, 'cacts');
-    acts.append(lessonsLink, btn('পরের ব্যাচ', () => { showTab('add'); $('nbc').value = c.id; suggestNext(); $('nb').scrollIntoView({ behavior: 'smooth' }); }), btn('রুটিন', () => { showTab('add'); if (bs[0]) $('rb').value = bs[0].id; $('rf').scrollIntoView({ behavior: 'smooth' }); }), btn('সম্পাদনা', () => {
+    acts.append(lessonsLink, courses.length > 1 ? btn('অন্য কোর্স এখানে মেশান', () => mergeInto(c)) : '', btn('পরের ব্যাচ', () => { showTab('add'); $('nbc').value = c.id; suggestNext(); $('nb').scrollIntoView({ behavior: 'smooth' }); }), btn('রুটিন', () => { showTab('add'); if (bs[0]) $('rb').value = bs[0].id; $('rf').scrollIntoView({ behavior: 'smooth' }); }), btn('সম্পাদনা', () => {
       editCourse = c; $('ct').value = c.title; $('cd').value = c.description || ''; $('cv').value = c.video_url || ''; $('cfee').value = c.fee_bdt; $('cdays').value = c.duration_days; $('cp').checked = c.is_published;
       $('cft').textContent = 'কোর্স সম্পাদনা'; $('cgo').textContent = 'আপডেট করুন'; $('ccancel').hidden = false; showTab('add'); $('cf').scrollIntoView({ behavior: 'smooth' });
     }), btn(c.is_published ? 'লুকান' : 'প্রকাশ করুন', async () => { if (await guard(sb.from('courses').update({ is_published: !c.is_published }).eq('id', c.id))) load(); }), view);
@@ -147,6 +147,19 @@ $('nb').onsubmit = async e => {
     say(`${nb.name} চালু হয়েছে ✓ ওয়েবসাইটে ভর্তি খুলেছে।`); await load(); showTab('courses');
   } finally { $('nbgo').disabled = false; }
 };
+
+// two courses that should be one: move batches, students and (if this one has none) lessons into the chosen course, then hide the other
+async function mergeInto(target) {
+  const others = courses.filter(x => x.id !== target.id);
+  const pick = prompt('কোন কোর্সটি "' + target.title + '"-এর ভেতরে মেশাবেন? নম্বর লিখুন:\n' + others.map((x, i) => `${i + 1}. ${x.title} (${batches.filter(b => b.course_id === x.id).length}টি ব্যাচ)`).join('\n'));
+  const src = others[(+pick || 0) - 1]; if (!src) return;
+  if (!confirm(`"${src.title}"-এর সব ব্যাচ ও শিক্ষার্থী "${target.title}"-এ চলে আসবে, আর "${src.title}" লুকানো হবে। ঠিক আছে?`)) return;
+  const { count } = await sb.from('lessons').select('id', { count: 'exact', head: true }).eq('course_id', target.id);
+  for (const t of ['batches', 'enrollments']) if (!(await guard(sb.from(t).update({ course_id: target.id }).eq('course_id', src.id)))) return load();
+  if (!count) await sb.from('lessons').update({ course_id: target.id }).eq('course_id', src.id);
+  await sb.from('courses').update({ is_published: false }).eq('id', src.id);
+  say('মেশানো হয়েছে ✓ সব এখন এক কোর্সের ভেতরে।'); load();
+}
 
 // every registered person with the courses they are in
 function drawStudents() {
