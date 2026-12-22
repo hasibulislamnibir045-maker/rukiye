@@ -7,7 +7,12 @@
   const failed = [];
   const rows = async (name, q) => { const { data, error } = await q; if (error) failed.push(`${name}: ${error.message}`); return data || []; };
 
-  const [profiles, enroll, courses, appts, sessions, payments, subs] = await Promise.all([
+  const [items, cats, audios, masail, lessons, profiles, enroll, courses, appts, sessions, payments, subs] = await Promise.all([
+    rows('knowledge_items', sb.from('knowledge_items').select('category_id')),
+    rows('islamic_categories', sb.from('islamic_categories').select('id,slug,parent_id')),
+    rows('audio_library', sb.from('audio_library').select('id')),
+    rows('masail', sb.from('masail').select('id')),
+    rows('lessons', sb.from('lessons').select('id')),
     rows('profiles', sb.from('profiles').select('full_name,phone,created_at').order('created_at', { ascending: false })),
     rows('enrollments', sb.from('enrollments').select('status,created_at')),
     rows('courses', sb.from('courses').select('is_published')),
@@ -49,15 +54,27 @@
   const list = (items, empty) => items.length ? items.map(([a, b]) => h('div', 'li', h('span', null, a), h('b', null, b))) : [h('p', null, empty)];
   const panel = (title, ...kids) => h('div', 'card', h('h3', null, title), ...kids);
 
+  const inside = slug => { const top = cats.find(c => c.slug === slug); return top ? items.filter(i => { const c = cats.find(x => x.id === i.category_id); return c && (c.id === top.id || c.parent_id === top.id); }).length : 0; };
+  const tiles = list => h('div', 'tiles', ...list.map(([href, em, label, count]) => link(href, null, h('i', null, em), h('span', null, label), count == null ? null : h('small', null, bn(count) + 'টি'))));
+  const post = (type, em, label, count) => ['admin-post.html?type=' + type, em, label, count];
+  const waiting = enroll.filter(e => e.status === 'pending').length;
+
   box.replaceChildren(...[
-    h('div', 'banner', h('small', null, new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long' })), h('h2', null, 'আসসালামু আলাইকুম, ' + greet()), h('p', null, 'পুরো ওয়েবসাইট এখান থেকে নিয়ন্ত্রণ করুন।')),
+    h('div', 'banner', h('small', null, new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long' })), h('h2', null, 'আসসালামু আলাইকুম, ' + greet()), h('p', null, 'কোর্স, ক্লাস, রুটিন আর লাইব্রেরি এক জায়গা থেকে।')),
     failed.length ? h('p', 'err', `কিছু তথ্য আনা যায়নি (${failed.join('; ')})। 10 SQL run করুন।`) : null,
-    h('div', 'quick', link('admin-site.html', 'chip', icon('layout'), 'হোমপেজ সাজান'), link('admin-site.html#banner', 'chip', icon('layout'), 'ব্যানার ছবি'), link('admin-videos.html', 'chip', icon('video'), 'ভিডিও যোগ'), link('admin-content.html', 'chip', icon('book'), 'লাইব্রেরিতে যোগ'), link('admin-courses.html', 'chip', icon('users'), 'কোর্স ও ব্যাচ'), link('admin-settings.html', 'chip', icon('gear'), 'সাইট সেটিংস')),
+    waiting ? link('admin-courses.html', 'alertbar', `⏳ ${bn(waiting)}টি ভর্তির আবেদন অনুমোদনের অপেক্ষায় →`) : null,
     h('div', 'kpis', ...cards),
+    h('h3', 'sech', 'কোর্স ও ক্লাস'),
+    tiles([['admin-courses.html', '🎓', 'কোর্স ও ভর্তি'], ['admin-office.html?s=class', '📅', 'রুটিন', sessions.length], ['admin-lessons.html', '🎬', 'ক্লাস ও PDF', lessons.length], ['admin-certs.html', '🏅', 'সার্টিফিকেট']]),
+    h('h3', 'sech', 'ইসলামিক লাইব্রেরিতে যোগ করুন'),
+    tiles([post('surah', '📖', 'সূরা'), post('ayat', '🕌', 'আয়াত', inside('ayat')), post('dua', '🤲', 'দোয়া', inside('dua')), post('ruqyah', '📝', 'রুকইয়াহ', inside('ruqyah')), post('protection', '🛡️', 'আমল', inside('protection')), post('hijama', '🩺', 'হিজামা', inside('hijama')), post('audio', '🎧', 'অডিও', audios.length), post('masail', '❓', 'মাসআলা', masail.length), post('misc', '🗂️', 'বিবিধ', inside('misc'))]),
+    h('h3', 'sech', 'ওয়েবসাইট'),
+    tiles([['admin-site.html', '🖼️', 'হোমপেজ'], ['admin-site.html#banner', '🌄', 'ব্যানার ছবি'], ['admin-videos.html', '▶️', 'ভিডিও রিভিউ'], ['admin-settings.html', '⚙️', 'সেটিংস']]),
+    h('h3', 'sech', 'সারসংক্ষেপ'),
     h('div', 'panels',
-      panel('গত ১৪ দিনের আবেদন (ভর্তি + অ্যাপয়েন্টমেন্ট)', bars),
-      panel('অ্যাপয়েন্টমেন্টের অবস্থা', h('div', 'pierow', pie, legend)),
+      panel('আসন্ন ক্লাস', ...list(sessions.slice(0, 5).map(s => [s.title, new Date(s.starts_at).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' })]), 'কোনো ক্লাস নির্ধারিত নেই।')),
       panel('সাম্প্রতিক নিবন্ধন', ...list(profiles.slice(0, 5).map(p => [p.full_name || 'নাম নেই', p.phone || '']), 'এখনো কেউ নিবন্ধন করেননি।')),
-      panel('আসন্ন ক্লাস', ...list(sessions.slice(0, 5).map(s => [s.title, new Date(s.starts_at).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' })]), 'কোনো ক্লাস নির্ধারিত নেই।')))
+      panel('গত ১৪ দিনের আবেদন', bars),
+      panel('অ্যাপয়েন্টমেন্টের অবস্থা', h('div', 'pierow', pie, legend)))
   ].filter(Boolean));
 })();

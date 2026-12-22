@@ -53,3 +53,8 @@ body.lib [hidden]{display:none!important}
 .lb-empty{text-align:center;padding:36px 16px;background:var(--lb-card);border:1px dashed var(--lb-gold);border-radius:20px}
 .lb-empty b{display:block;font-size:2.2rem;color:var(--lb-gold)}
 .lib .tabbar{background:var(--lb-deep)}
+
+.lb-read h3{margin:18px 0 6px;font-size:1.08em;color:var(--lb-green);border-left:4px solid var(--lb-gold);padding-left:10px}
+.lb-block{margin:12px 0;padding:10px 14px;background:var(--lb-soft);border-radius:14px}
+.lb-block b{font-size:.8em;color:var(--lb-green)}.lb-block p{margin:2px 0 0}
+.lb-ref{font-size:.85em;opacity:.75}
