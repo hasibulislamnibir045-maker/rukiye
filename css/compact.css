@@ -30,3 +30,7 @@ html{font-size:15px}
   .auth-side .ar{font-size:1.4rem}
   .auth-side h1{font-size:1.3rem}
 }
+/* long director names: keep the name centred under the photo and wrap inside the screen */
+.hero .portrait .nameplate{position:relative;left:50%;right:auto;top:auto;bottom:auto;transform:translateX(-50%);width:max-content;max-width:min(260px,86vw);white-space:normal;text-align:center}
+.hero .nameplate b,.hero .nameplate small{white-space:normal;overflow-wrap:break-word;text-wrap:balance}
+@media(max-width:700px){.hero .portrait .nameplate{max-width:86vw}.hero .nameplate b{font-size:1.1rem}}
