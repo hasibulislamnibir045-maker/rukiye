@@ -1,5 +1,16 @@
 const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
 
+// paste many Facebook review links in one go
+$('rvf').onsubmit = async e => {
+  e.preventDefault();
+  const kind = $('rvk').value, rows = $('rvl').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(r => r[0]);
+  const bad = rows.find(r => !/^https:\/\/((www|web|m)\.)?facebook\.com\/(watch\/?\?(.*&)?v=\d+|reel\/\d+|[\w.-]+\/videos\/|video\.php\?(.*&)?v=\d+)/.test(r[0]));
+  if (!rows.length || bad) return say('পুরো Facebook ভিডিও লিংক দিন (facebook.com/reel/... বা .../videos/...)। ছোট share লিংক চলবে না।' + (bad ? ' সমস্যা: ' + bad[0] : ''));
+  const { data, error } = await sb.from('review_videos').insert(rows.map(r => ({ kind, video_url: r[0], person_name: r[1] || null, title: kind === 'patient' ? 'রোগীর রিভিউ' : 'শিক্ষার্থীর রিভিউ' }))).select();
+  if (error || !data?.length) return say('হয়নি: ' + (error?.message || 'অনুমতি আছে?'));
+  location.reload();
+};
+
 crud({
   table: 'review_videos', flag: 'is_active',
   fields: [

@@ -8,6 +8,7 @@ let user, picked, pay = {};
   const [{ data: courses }, { data: batches }] = await Promise.all([
     sb.from('courses').select('*').eq('is_published', true), sb.from('batches').select('*')]);
   const mine = user ? (await sb.from('enrollments').select('*').eq('user_id', user.id)).data || [] : [];
+  const main = mainCourse(courses, batches);
   const list = $('list');
   const { data: ps } = await sb.from('site_settings').select('key,value').in('key', ['pay_bkash', 'pay_nagad', 'pay_note']);
   pay = Object.fromEntries((ps || []).map(r => [r.key, r.value]));
@@ -20,7 +21,7 @@ let user, picked, pay = {};
   if (user && !open25 && (await sb.rpc('has_role', { r: 'super_admin' })).data === true) {
     const a = el('a', 'btn fill', 'অ্যাডমিন: ২৫ দিনের কোর্স চালু করুন →'); a.href = 'admin-courses.html'; list.before(a);
   }
-  for (const c of courses || []) {
+  for (const c of main ? [main] : []) {
     const card = el('div', 'card');
     card.append(el('h3', null, c.title), el('p', 'pre', c.description || ''), el('p', null, `ফি: ৳${c.fee_bdt} · ${c.duration_days} দিনের কোর্স`));
     if (c.video_url) {

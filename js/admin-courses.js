@@ -17,7 +17,7 @@ function showTab(k, waiting) {
 }
 let waitingCount = 0;
 function badge() { const b = $('ctabs').querySelector('[data-t="apply"]'); if (b && waitingCount) b.textContent = `ভর্তির আবেদন (${waitingCount.toLocaleString('bn-BD')})`; }
-function resetCourse() { editCourse = null; $('cf').reset(); $('cft').textContent = 'নতুন কোর্স'; $('cgo').textContent = 'কোর্স যোগ করুন'; $('ccancel').hidden = true; }
+function resetCourse() { if (courses.length) $('newcourse').hidden = true; editCourse = null; $('cf').reset(); $('cft').textContent = 'নতুন কোর্স'; $('cgo').textContent = 'কোর্স যোগ করুন'; $('ccancel').hidden = true; }
 function resetBatch() { editBatch = null; $('bf').reset(); $('bft').textContent = 'নতুন ব্যাচ (Zoom লিংকসহ)'; $('bgo').textContent = 'ব্যাচ যোগ করুন'; $('bcancel').hidden = true; }
 $('ccancel').onclick = resetCourse; $('bcancel').onclick = resetBatch;
 
@@ -77,10 +77,12 @@ async function load() {
   if (!user) return location.href = 'login.html?next=admin-courses.html';
   const res = await Promise.all([sb.from('courses').select('*').order('created_at'), sb.from('batches').select('*')]);
   courses = res[0].data || []; batches = res[1].data || [];
-  $('bc').replaceChildren(...courses.map(c => { const o = el('option', c.title); o.value = c.id; return o; }));
+  const main = mainCourse(courses, batches), one = main ? [main] : [];
+  $('newcourse').hidden = !!main && !editCourse;
+  $('bc').replaceChildren(...one.map(c => { const o = el('option', c.title); o.value = c.id; return o; }));
   $('rb').replaceChildren(...batches.map(b => { const o = el('option', `${courses.find(c => c.id === b.course_id)?.title || ''} — ${b.name}`); o.value = b.id; return o; }));
   $('quick').hidden = buyable();
-  $('nbc').replaceChildren(...courses.map(c => { const o = el('option', c.title); o.value = c.id; return o; })); suggestNext();
+  $('nbc').replaceChildren(...one.map(c => { const o = el('option', c.title); o.value = c.id; return o; })); suggestNext();
   $('sb2').replaceChildren(...batches.map(b => { const o = el('option', `${courses.find(c => c.id === b.course_id)?.title || ''} — ${b.name}`); o.value = b.id; return o; }));
   if (course25() && !$('qfee').value) $('qfee').value = course25().fee_bdt;
   await loadEnrollments();
@@ -92,7 +94,9 @@ function drawCourses(lessons) {
   const box = $('clist'); box.replaceChildren();
   const bn = n => n.toLocaleString('bn-BD');
   if (!courses.length) box.append(el('p', 'এখনো কোনো কোর্স নেই। "+ নতুন যোগ" থেকে যোগ করুন।'));
-  courses.forEach(c => {
+  const main = mainCourse(courses, batches);
+  const extra = courses.filter(c => c !== main && (batches.some(b => b.course_id === c.id) || enrolls.some(x => x.course_id === c.id)));
+  (main ? [main] : []).forEach(c => {
     const card = el('div', null, 'card course'), mine = enrolls.filter(x => x.course_id === c.id), bs = batches.filter(b => b.course_id === c.id);
     const n = lessons.filter(l => l.course_id === c.id).length, total = c.duration_days || 0;
     const top = el('div', null, 'chead'); top.append(el('h3', c.title), el('span', c.is_published ? 'ওয়েবে আছে' : 'লুকানো', 'pill' + (c.is_published ? ' ok' : '')));
@@ -103,8 +107,8 @@ function drawCourses(lessons) {
     const lessonsLink = el('a', 'ক্লাস ও PDF', 'btn-s'); lessonsLink.href = 'admin-lessons.html?course=' + c.id;
     const view = el('a', 'পেজ দেখুন', 'btn-s'); view.href = 'courses.html';
     const acts = el('div', null, 'cacts');
-    acts.append(lessonsLink, courses.length > 1 ? btn('অন্য কোর্স এখানে মেশান', () => mergeInto(c)) : '', btn('পরের ব্যাচ', () => { showTab('add'); $('nbc').value = c.id; suggestNext(); $('nb').scrollIntoView({ behavior: 'smooth' }); }), btn('রুটিন', () => { showTab('add'); if (bs[0]) $('rb').value = bs[0].id; $('rf').scrollIntoView({ behavior: 'smooth' }); }), btn('সম্পাদনা', () => {
-      editCourse = c; $('ct').value = c.title; $('cd').value = c.description || ''; $('cv').value = c.video_url || ''; $('cfee').value = c.fee_bdt; $('cdays').value = c.duration_days; $('cp').checked = c.is_published;
+    acts.append(lessonsLink, extra.length ? btn('অন্য কোর্স এখানে মেশান', () => mergeInto(c)) : '', btn('পরের ব্যাচ', () => { showTab('add'); $('nbc').value = c.id; suggestNext(); $('nb').scrollIntoView({ behavior: 'smooth' }); }), btn('রুটিন', () => { showTab('add'); if (bs[0]) $('rb').value = bs[0].id; $('rf').scrollIntoView({ behavior: 'smooth' }); }), btn('সম্পাদনা', () => {
+      editCourse = c; $('newcourse').hidden = false; $('ct').value = c.title; $('cd').value = c.description || ''; $('cv').value = c.video_url || ''; $('cfee').value = c.fee_bdt; $('cdays').value = c.duration_days; $('cp').checked = c.is_published;
       $('cft').textContent = 'কোর্স সম্পাদনা'; $('cgo').textContent = 'আপডেট করুন'; $('ccancel').hidden = false; showTab('add'); $('cf').scrollIntoView({ behavior: 'smooth' });
     }), btn(c.is_published ? 'লুকান' : 'প্রকাশ করুন', async () => { if (await guard(sb.from('courses').update({ is_published: !c.is_published }).eq('id', c.id))) load(); }), view);
     card.append(top, el('small', `ফি ৳${c.fee_bdt} · ${bn(total)} দিন`), stats, bar, acts);
@@ -118,6 +122,7 @@ function drawCourses(lessons) {
     });
     box.append(card);
   });
+  if (extra.length) box.append(el('p', 'hint', `আরও ${bn(extra.length)}টি পুরোনো কোর্সে ব্যাচ বা শিক্ষার্থী আছে (${extra.map(c => c.title).join(', ')})। ওয়েবসাইটে দেখাচ্ছে না। "অন্য কোর্স এখানে মেশান" চাপলে সব এই কোর্সে চলে আসবে।`));
 }
 
 // the next batch of the same course: copies Zoom link, note and the class routine, shifted to the new start date
@@ -150,7 +155,7 @@ $('nb').onsubmit = async e => {
 
 // two courses that should be one: move batches, students and (if this one has none) lessons into the chosen course, then hide the other
 async function mergeInto(target) {
-  const others = courses.filter(x => x.id !== target.id);
+  const others = courses.filter(x => x.id !== target.id && (batches.some(b => b.course_id === x.id) || enrolls.some(e => e.course_id === x.id)));
   const pick = prompt('কোন কোর্সটি "' + target.title + '"-এর ভেতরে মেশাবেন? নম্বর লিখুন:\n' + others.map((x, i) => `${i + 1}. ${x.title} (${batches.filter(b => b.course_id === x.id).length}টি ব্যাচ)`).join('\n'));
   const src = others[(+pick || 0) - 1]; if (!src) return;
   if (!confirm(`"${src.title}"-এর সব ব্যাচ ও শিক্ষার্থী "${target.title}"-এ চলে আসবে, আর "${src.title}" লুকানো হবে। ঠিক আছে?`)) return;

@@ -9,14 +9,16 @@ async function show(cat, sub) {
   document.getElementById('q').value = '';
   [...cats.children].forEach(b => b.classList.toggle('on', b.dataset.slug === cat.slug));
   const kids = all.filter(c => c.parent_id === cat.id);
-  subs.innerHTML = ''; subs.hidden = !kids.length;
-  if (kids.length) [null, ...kids].forEach(k => {
+  const folders = cat.slug === 'ayat';
+  subs.innerHTML = ''; subs.hidden = !kids.length || (folders && !sub);
+  if (folders && sub) { const back = el('button', 'tab', '← সব সূরা'); back.onclick = () => show(cat); subs.append(back, el('b', null, '📁 ' + sub.name)); }
+  if (kids.length && !folders) [null, ...kids].forEach(k => {
     const b = el('button', 'tab', k ? k.name : 'সব'); b.classList.toggle('on', (k?.id || null) === (sub?.id || null));
     b.onclick = () => show(cat, k); subs.append(b);
   });
   history.replaceState(null, '', '?cat=' + cat.slug + (sub ? '&sub=' + sub.slug : ''));
   note('লোড হচ্ছে...');
-  const ids = sub ? [sub.id] : [cat.id, ...kids.map(k => k.id)];
+  const ids = sub ? [sub.id] : folders ? [cat.id] : [cat.id, ...kids.map(k => k.id)];
   const q = cat.slug === 'audio' ? sb.from('audio_library').select('*').eq('is_active', true).order('sort_order')
     : cat.slug === 'masail' ? sb.from('masail').select('*').eq('is_published', true).order('created_at', { ascending: false })
     : sb.from('knowledge_items').select('*').in('category_id', ids).eq('is_active', true).order('sort_order');
@@ -24,8 +26,12 @@ async function show(cat, sub) {
   const mine = cat.slug + '/' + (sub?.slug || '');
   if (current !== mine) return;
   if (error) return note('তথ্য আনা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।');
-  if (!data.length) return note('এই বিভাগে শিগগিরই বিষয়বস্তু যোগ করা হবে ইনশাআল্লাহ।');
+  if (!data.length && !(folders && !sub && kids.length)) return note('এই বিভাগে শিগগিরই বিষয়বস্তু যোগ করা হবে ইনশাআল্লাহ।');
   box.innerHTML = '';
+  if (folders && !sub) kids.forEach(k => {
+    const c = el('article', 'card file'), b = el('button', 'tab', '📁 ' + k.name);
+    b.style.width = '100%'; b.onclick = () => show(cat, k); c.append(b); box.append(c);
+  });
   data.forEach(r => {
     const text = r.arabic || r.translation || r.description || r.answer || r.pronunciation;
     const c = el('article', text ? 'card' : 'card file');

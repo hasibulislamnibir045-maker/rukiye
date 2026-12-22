@@ -53,19 +53,43 @@ function classRow(c) {
   return row;
 }
 
+// month calendar with class days marked; tap a marked day to see its classes
+function calendar() {
+  const wrap = el('div', 'card dcal'), nav = el('div', 'cal-nav'), title = el('b'), grid = el('div', 'cal'), day = el('div');
+  const first = new Date(classes[0]?.starts_at || Date.now()); let month = new Date(first.getFullYear(), first.getMonth(), 1);
+  const move = n => { month.setMonth(month.getMonth() + n); day.replaceChildren(); paint(); };
+  const arrow = (t, n, label) => { const b = el('button', null, t); b.type = 'button'; b.setAttribute('aria-label', label); b.onclick = () => move(n); return b; };
+  const paint = () => {
+    title.textContent = month.toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' });
+    grid.replaceChildren(...['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'].map(d => el('small', null, d)));
+    for (let i = 0; i < month.getDay(); i++) grid.append(el('span'));
+    const total = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    for (let d = 1; d <= total; d++) {
+      const date = new Date(month.getFullYear(), month.getMonth(), d).toDateString();
+      const here = classes.filter(c => new Date(c.starts_at).toDateString() === date);
+      const cell = el('span', [date === new Date().toDateString() ? 'today' : '', here.length ? 'has' : ''].join(' ').trim(), bn(d));
+      if (here.length) cell.onclick = () => day.replaceChildren(...here.map(classRow));
+      grid.append(cell);
+    }
+  };
+  nav.append(arrow('‹', -1, 'আগের মাস'), title, arrow('›', 1, 'পরের মাস')); wrap.append(nav, grid, day); paint();
+  return wrap;
+}
+const upcoming = n => classes.length ? classes.slice(0, n).map(classRow) : [empty('ভর্তি অনুমোদন হলে ও রুটিন দেওয়া হলে এখানে ক্লাসের তারিখ ও Zoom লিংক দেখাবে।')];
+
 const PANES = {
   home(box) {
     const stats = el('div', 'dstats');
     [['courses', 'আমার কোর্স', new Set(en.map(e => e.course_id)).size], ['courses', 'অপেক্ষায়', en.filter(e => e.status === 'pending').length], ['routine', 'আসন্ন ক্লাস', classes.length],
       ['courses', 'সম্পন্ন ক্লাস', done.size], ['certs', 'সার্টিফিকেট', certs.length], ['home', 'আসন্ন ইভেন্ট', events]]
       .forEach(([to, t, n]) => { const a = link('', '#' + to, 'stat'); a.append(el('b', null, bn(n)), el('span', null, t)); stats.append(a); });
-    box.append(stats, head('পরবর্তী ক্লাস'), classes[0] ? classRow(classes[0]) : empty('এখনো কোনো ক্লাসের তারিখ নেই।'));
+    box.append(stats, head('আসন্ন ক্লাস'), ...upcoming(3), head('ক্লাস ক্যালেন্ডার'), calendar());
     box.append(head('আমার কোর্স'), en.length ? courseGrid(en) : empty('আপনি এখনো কোনো কোর্সে আবেদন করেননি।', 'কোর্স দেখুন', 'courses.html'));
-    const q = el('div', 'acts'); q.append(link('নতুন কোর্স', 'courses.html', 'btn line'), link('আমার অ্যাপয়েন্টমেন্ট', 'patient.html', 'btn line'), link('অ্যাপয়েন্টমেন্ট নিন', 'appointment.html', 'btn line'));
+    const q = el('div', 'acts'); q.append(link('আমার অ্যাপয়েন্টমেন্ট', 'patient.html', 'btn line'), link('অ্যাপয়েন্টমেন্ট নিন', 'appointment.html', 'btn line'));
     box.append(q);
   },
   courses(box) { box.append(en.length ? courseGrid(en) : empty('আপনি এখনো কোনো কোর্সে আবেদন করেননি।', 'কোর্স দেখুন', 'courses.html')); },
-  routine(box) { classes.length ? box.append(...classes.map(classRow)) : box.append(empty('ভর্তি অনুমোদন হলে এখানে ক্লাসের তারিখ ও Zoom লিংক দেখাবে।')); },
+  routine(box) { box.append(calendar(), head('আসন্ন ক্লাস'), ...upcoming(30)); },
   certs(box) {
     if (!certs.length) return box.append(empty('এখনো কোনো সার্টিফিকেট নেই।'));
     const a = el('div', 'acts'); certs.forEach(c => a.append(link('সার্টিফিকেট — ' + c.code, 'cert.html?code=' + c.code))); box.append(a);
@@ -77,6 +101,7 @@ const PANES = {
       const msg = el('p', 'msg'); msg.setAttribute('role', 'status'); f.append(el('button', null, label), msg);
       f.onsubmit = e => { e.preventDefault(); submit(msg); }; return f;
     };
+    box.append(head('আসন্ন ক্লাস'), ...upcoming(5));
     box.append(form('আমার তথ্য', [['p_name', 'নাম', me.full_name], ['p_phone', 'মোবাইল নম্বর', me.phone, 'tel']], 'সেভ করুন', async msg => {
       const row = { full_name: $('p_name').value.trim(), phone: $('p_phone').value.trim() };
       const { data, error } = await sb.from('profiles').update(row).eq('id', user.id).select();
