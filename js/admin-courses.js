@@ -18,7 +18,7 @@ function showTab(k, waiting) {
 let waitingCount = 0;
 function badge() { const b = $('ctabs').querySelector('[data-t="apply"]'); if (b && waitingCount) b.textContent = `ভর্তির আবেদন (${waitingCount.toLocaleString('bn-BD')})`; }
 function resetCourse() { if (courses.length) $('newcourse').hidden = true; editCourse = null; $('cf').reset(); $('cft').textContent = 'নতুন কোর্স'; $('cgo').textContent = 'কোর্স যোগ করুন'; $('ccancel').hidden = true; }
-function resetBatch() { editBatch = null; $('bf').reset(); $('bft').textContent = 'নতুন ব্যাচ (Zoom লিংকসহ)'; $('bgo').textContent = 'ব্যাচ যোগ করুন'; $('bcancel').hidden = true; }
+function resetBatch() { editBatch = null; $('bf').reset(); $('bft').textContent = 'নতুন ব্যাচ'; $('bgo').textContent = 'ব্যাচ যোগ করুন'; $('bcancel').hidden = true; }
 $('ccancel').onclick = resetCourse; $('bcancel').onclick = resetBatch;
 
 $('cf').onsubmit = async e => {
@@ -31,16 +31,20 @@ $('cf').onsubmit = async e => {
 };
 $('bf').onsubmit = async e => {
   e.preventDefault();
-  const zoom = $('bz').value.trim(); if (badLink(zoom)) return say('Zoom লিংক https:// দিয়ে শুরু হতে হবে');
+  const prev = !editBatch && lastBatch($('bc').value);
   const row = { course_id: $('bc').value, name: $('bn').value, starts_on: $('bd').value || null, seats: +$('bs').value };
   const { data, error } = await (editBatch ? sb.from('batches').update(row).eq('id', editBatch.id) : sb.from('batches').insert(row)).select().single();
   if (error) return say('হয়নি: ' + error.message);
-  if (await guard(sb.from('batch_links').upsert({ batch_id: data.id, zoom_url: zoom, note: $('bnote').value }))) { resetBatch(); load(); }
+  const link = { batch_id: data.id, note: $('bnote').value };
+  if (prev) link.zoom_url = await zoomOf(prev.id);
+  if (await guard(sb.from('batch_links').upsert(link))) { resetBatch(); load(); }
 };
+const zoomOf = async id => (await sb.from('batch_links').select('zoom_url').eq('batch_id', id).maybeSingle()).data?.zoom_url || null;
+
 // make a whole class routine in one go
 $('rf').onsubmit = async e => {
   e.preventDefault();
-  const zoom = $('rz').value.trim(); if (badLink(zoom)) return say('Zoom লিংক https:// দিয়ে শুরু হতে হবে');
+  const zoom = await zoomOf($('rb').value);
   const start = new Date(`${$('rd').value}T${$('rt').value}`), n = +$('rn').value, rows = [];
   for (let d = 0; rows.length < n && d < n * 8; d++) {
     const at = new Date(start); at.setDate(at.getDate() + d);
@@ -111,11 +115,11 @@ function drawCourses(lessons) {
       editCourse = c; $('newcourse').hidden = false; $('ct').value = c.title; $('cd').value = c.description || ''; $('cv').value = c.video_url || ''; $('cfee').value = c.fee_bdt; $('cdays').value = c.duration_days; $('cp').checked = c.is_published;
       $('cft').textContent = 'কোর্স সম্পাদনা'; $('cgo').textContent = 'আপডেট করুন'; $('ccancel').hidden = false; showTab('add'); $('cf').scrollIntoView({ behavior: 'smooth' });
     }), btn(c.is_published ? 'লুকান' : 'প্রকাশ করুন', async () => { if (await guard(sb.from('courses').update({ is_published: !c.is_published }).eq('id', c.id))) load(); }), view);
-    card.append(top, el('small', `ফি ৳${c.fee_bdt} · ${bn(total)} দিন`), stats, bar, acts);
+    card.append(top, el('small', `ফি ৳${c.fee_bdt} · ${bn(total)} দিন`), stats, bar, zoomForm(bs), acts);
     bs.forEach(b => {
       const line = el('div', null, 'row bline'); line.append(el('span', `${b.name} · শুরু ${b.starts_on || '—'} · আসন ${b.seats}`), btn('বদলান', async () => {
         const { data: L } = await sb.from('batch_links').select('*').eq('batch_id', b.id).maybeSingle();
-        editBatch = b; $('bc').value = b.course_id; $('bn').value = b.name; $('bd').value = b.starts_on || ''; $('bs').value = b.seats; $('bz').value = L?.zoom_url || ''; $('bnote').value = L?.note || '';
+        editBatch = b; $('bc').value = b.course_id; $('bn').value = b.name; $('bd').value = b.starts_on || ''; $('bs').value = b.seats; $('bnote').value = L?.note || '';
         $('bft').textContent = 'ব্যাচ সম্পাদনা'; $('bgo').textContent = 'আপডেট করুন'; $('bcancel').hidden = false; showTab('add'); $('bf').scrollIntoView({ behavior: 'smooth' });
       }));
       card.append(line);
@@ -123,6 +127,24 @@ function drawCourses(lessons) {
     box.append(card);
   });
   if (extra.length) box.append(el('p', 'hint', `আরও ${bn(extra.length)}টি পুরোনো কোর্সে ব্যাচ বা শিক্ষার্থী আছে (${extra.map(c => c.title).join(', ')})। ওয়েবসাইটে দেখাচ্ছে না। "অন্য কোর্স এখানে মেশান" চাপলে সব এই কোর্সে চলে আসবে।`));
+}
+
+// one Zoom link for the course: saved for every batch and for the classes still to come
+function zoomForm(bs) {
+  const f = el('form'), label = el('label', 'এই কোর্সের Zoom লিংক'), input = el('input'), save = el('button', 'Zoom লিংক সেভ করুন');
+  input.type = 'url'; input.required = true; input.placeholder = 'https://zoom.us/j/...'; input.id = label.htmlFor = 'czoom'; f.append(label, input, save);
+  const last = [...bs].sort((a, b) => (a.starts_on || '').localeCompare(b.starts_on || '')).pop();
+  if (last) sb.from('batch_links').select('zoom_url').eq('batch_id', last.id).maybeSingle().then(({ data }) => { if (!input.value) input.value = data?.zoom_url || ''; });
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const url = input.value.trim(); if (badLink(url)) return say('Zoom লিংক https:// দিয়ে শুরু হতে হবে');
+    if (!bs.length) return say('আগে একটি ব্যাচ যোগ করুন।');
+    const ids = bs.map(b => b.id);
+    if (!(await guard(sb.from('batch_links').upsert(ids.map(batch_id => ({ batch_id, zoom_url: url })))))) return;
+    const { error } = await sb.from('class_sessions').update({ zoom_url: url }).in('batch_id', ids).gte('starts_at', new Date(Date.now() - 3 * 36e5).toISOString());
+    say(error ? 'রুটিনের লিংক বদলায়নি: ' + error.message : 'Zoom লিংক সেভ হয়েছে ✓');
+  };
+  return f;
 }
 
 // the next batch of the same course: copies Zoom link, note and the class routine, shifted to the new start date

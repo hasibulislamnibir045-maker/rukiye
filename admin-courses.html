@@ -14,11 +14,11 @@
   <input id="cfee" type="number" min="0" placeholder="ফি (৳)" required><input id="cdays" type="number" value="25" placeholder="কত দিনের কোর্স"><label><input type="checkbox" id="cp" style="width:auto"> প্রকাশ করুন</label><button id="cgo">কোর্স যোগ করুন</button> <button type="button" id="ccancel" hidden>বাতিল</button></form></div></div>
  <div class="card" data-tab="add" id="nbcard"><h3>একই কোর্সের পরের ব্যাচ চালু করুন</h3><p class="hint">কোর্স একটাই থাকে, প্রতি ২৫ দিন পর নতুন ব্যাচ শুরু হয়। আগের ব্যাচের Zoom লিংক, নোট আর ক্লাস রুটিন নতুন তারিখ অনুযায়ী নিজে কপি হবে। ক্লাস, PDF আর কোর্সের লেখা একই থাকে; শিক্ষার্থীর রেকর্ড ব্যাচ অনুযায়ী আলাদা জমা থাকে।</p>
   <form id="nb"><label for="nbc">কোর্স</label><select id="nbc"></select><label for="nbd">নতুন ব্যাচ শুরুর তারিখ</label><input id="nbd" type="date" required><label for="nbs">আসন সংখ্যা</label><input id="nbs" type="number" min="1" required><label><input id="nbr" type="checkbox" checked> আগের ব্যাচের ক্লাস রুটিনও কপি করুন</label><button id="nbgo">পরের ব্যাচ চালু করুন</button></form></div>
- <div class="card" data-tab="add"><h3 id="bft">নতুন ব্যাচ (Zoom লিংকসহ)</h3><form id="bf"><select id="bc" required></select><input id="bn" placeholder="ব্যাচের নাম (যেমন: ব্যাচ ০১)" required>
-  <input id="bd" type="date"><input id="bs" type="number" min="0" placeholder="আসন সংখ্যা" required><input id="bz" placeholder="Zoom মিটিং লিংক"><input id="bnote" placeholder="নোট (যেমন: প্রতিদিন রাত ৯টা)"><button id="bgo">ব্যাচ যোগ করুন</button> <button type="button" id="bcancel" hidden>বাতিল</button></form></div>
+ <div class="card" data-tab="add"><h3 id="bft">নতুন ব্যাচ</h3><form id="bf"><select id="bc" required></select><input id="bn" placeholder="ব্যাচের নাম (যেমন: ব্যাচ ০১)" required>
+  <input id="bd" type="date"><input id="bs" type="number" min="0" placeholder="আসন সংখ্যা" required><input id="bnote" placeholder="নোট (যেমন: প্রতিদিন রাত ৯টা)"><button id="bgo">ব্যাচ যোগ করুন</button> <button type="button" id="bcancel" hidden>বাতিল</button></form></div>
  <div class="card" data-tab="add"><h3>ক্লাস ক্যালেন্ডার: একসাথে রুটিন তৈরি</h3><form id="rf"><select id="rb" required></select>
   <label for="rd">প্রথম ক্লাসের তারিখ ও সময়</label><input id="rd" type="date" required><input id="rt" type="time" value="21:00" required>
-  <input id="rn" type="number" min="1" max="100" value="25" placeholder="মোট কতটি ক্লাস" required><input id="rz" placeholder="Zoom লিংক"><label><input type="checkbox" id="rfri" style="width:auto"> শুক্রবার বাদ</label><button>রুটিন তৈরি করুন</button></form>
+  <input id="rn" type="number" min="1" max="100" value="25" placeholder="মোট কতটি ক্লাস" required><label><input type="checkbox" id="rfri" style="width:auto"> শুক্রবার বাদ</label><button>রুটিন তৈরি করুন</button></form>
   <p><a href="admin-office.html?s=class">তৈরি হওয়া ক্লাস দেখুন ও বদলান →</a></p></div>
  <p id="msg" class="err"></p>
 </div>
