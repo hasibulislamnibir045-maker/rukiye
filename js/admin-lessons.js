@@ -38,7 +38,7 @@ async function load() {
     const del = el('button', 'মুছুন'); del.onclick = async () => { if (confirm('এই দিনের ক্লাস মুছবেন?') && await ok(sb.from('lessons').delete().eq('id', l.id))) load(); }; h.append(del); card.append(h);
     (M || []).forEach(m => { const r = el('div', null, 'row'); r.append(el('span', `${m.kind} · ${m.provider} · ${m.title || m.url.slice(0, 40)}`));
       const d = el('button', 'সরান'); d.onclick = async () => { if (await ok(sb.from('media_links').delete().eq('id', m.id))) load(); }; r.append(d); card.append(r); });
-    const f = el('form'); f.innerHTML = '<select><option value="video">ভিডিও</option><option value="audio">অডিও</option><option value="pdf">PDF</option></select><input placeholder="লিংক (YouTube / Drive / অডিও লিংক, https://...)" required><label>অথবা PDF / অডিও ফাইল আপলোড করুন<input type="file" accept="application/pdf,audio/*"></label><input placeholder="শিরোনাম (ঐচ্ছিক)"><button>লিংক যোগ করুন</button>';
+    const f = el('form'); f.innerHTML = '<select><option value="video">ভিডিও</option><option value="audio">অডিও</option><option value="pdf">PDF</option><option value="image">ছবি</option><option value="file">ফাইল (Word, PowerPoint)</option><option value="link">অন্য লিংক</option></select><input placeholder="লিংক (Facebook / YouTube / Drive, https://...)" required><label>অথবা PDF / অডিও / ছবি / ফাইল আপলোড করুন<input type="file" accept="application/pdf,audio/*,image/*,.doc,.docx,.ppt,.pptx"></label><input placeholder="শিরোনাম (ঐচ্ছিক)"><button>লিংক যোগ করুন</button>';
     const [kind, link, pick] = f.querySelectorAll('select,input');
     pick.onchange = async () => {
       const file = pick.files[0]; if (!file) return;
@@ -49,7 +49,7 @@ async function load() {
       const { error } = await sb.storage.from('site-images').upload(path, file, { contentType: file.type });
       if (error) return say('আপলোড হয়নি: ' + error.message);
       link.value = sb.storage.from('site-images').getPublicUrl(path).data.publicUrl;
-      kind.value = file.type === 'application/pdf' ? 'pdf' : 'audio';
+      kind.value = file.type === 'application/pdf' ? 'pdf' : file.type.startsWith('audio/') ? 'audio' : file.type.startsWith('image/') ? 'image' : 'file';
       say('আপলোড হয়েছে ✓ এবার "লিংক যোগ করুন" চাপুন।');
     };
     f.onsubmit = async e => { e.preventDefault(); const [k, u, , t] = f.querySelectorAll('select,input');

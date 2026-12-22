@@ -37,6 +37,25 @@ $('ff').onsubmit = async e => {
   if (await ok(sb.from('islamic_categories').insert({ name: $('fn').value.trim(), parent_id: p, slug: 'c' + Date.now().toString(36), sort_order: 100 }))) { e.target.reset(); say('ফোল্ডার তৈরি হয়েছে ✓'); loadCats(); }
 };
 $('fd').onchange = showFiles;
+SURAHS.forEach((name, i) => { const o = el('option', `${(i + 1).toLocaleString('bn-BD')}. ${name}`); o.value = i + 1; $('as').append(o); });
+$('af').onsubmit = async e => {
+  e.preventDefault();
+  const n = +$('as').value, no = +$('an').value, name = 'সূরা ' + SURAHS[n - 1], btn = e.submitter; btn.disabled = true;
+  try {
+    const { data: top } = await sb.from('islamic_categories').select('id').eq('slug', 'ayat').maybeSingle();
+    if (!top) return say('"আয়াত" বিভাগ পাওয়া যায়নি।');
+    let { data: folder } = await sb.from('islamic_categories').select('id').eq('slug', 'surah-' + n).maybeSingle();
+    if (!folder) folder = (await ok(sb.from('islamic_categories').insert({ name, slug: 'surah-' + n, parent_id: top.id, sort_order: n })))?.[0];
+    if (!folder) return;
+    const row = { category_id: folder.id, title: 'আয়াত ' + no.toLocaleString('bn-BD'), arabic: $('aa').value.trim() || null, pronunciation: $('ap').value.trim() || null, translation: $('at').value.trim(), reference: `${name}, আয়াত ${no.toLocaleString('bn-BD')}`, sort_order: no };
+    const { data: old } = await sb.from('knowledge_items').select('id').eq('category_id', folder.id).eq('sort_order', no).eq('title', row.title).maybeSingle();
+    if (old && !confirm(`${row.reference} আগে থেকেই আছে। বদলে দেবেন?`)) return;
+    if (await ok(old ? sb.from('knowledge_items').update(row).eq('id', old.id) : sb.from('knowledge_items').insert(row))) {
+      $('an').value = no + 1; $('aa').value = $('ap').value = $('at').value = '';
+      say(`${row.reference} সেভ হয়েছে ✓`); await loadCats(); $('fd').value = folder.id; showFiles();
+    }
+  } finally { btn.disabled = false; }
+};
 $('up').onclick = async () => {
   const id = $('fd').value, files = [...$('fl').files]; if (!id) return say('আগে ফোল্ডার বাছুন।'); if (!files.length) return say('ফাইল বাছুন।');
   let n = await nextOrder(id), good = 0; $('up').disabled = true;

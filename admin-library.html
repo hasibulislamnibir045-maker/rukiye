@@ -2,6 +2,7 @@
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>লাইব্রেরি ফোল্ডার</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css"></head><body>
 <div class="wrap">
+ <div class="card"><h3>নতুন আয়াত যোগ করুন</h3><p class="hint">সূরা বেছে নিন, ওই সূরার ফোল্ডার নিজে থেকে তৈরি হবে।</p><form id="af"><label for="as">কোন সূরা?</label><select id="as" required></select><label for="an">আয়াত নম্বর</label><input id="an" type="number" min="1" max="286" required><label for="aa">আরবি</label><textarea id="aa" rows="3" dir="rtl" lang="ar"></textarea><label for="ap">বাংলা উচ্চারণ</label><textarea id="ap" rows="2"></textarea><label for="at">বাংলা অর্থ</label><textarea id="at" rows="3" required></textarea><button>আয়াত সেভ করুন</button></form></div>
  <div class="card"><h3>নতুন ফোল্ডার (যেমন: সূরা, দোয়া, হাদিস)</h3><form id="ff"><input id="fn" placeholder="ফোল্ডারের নাম" required><label for="fp">কোন ফোল্ডারের ভেতরে?</label><select id="fp"></select><button>ফোল্ডার বানান</button></form></div>
  <div class="card"><h3>ফোল্ডারে একসাথে অনেক ফাইল দিন</h3><label for="fd">ফোল্ডার</label><select id="fd"></select>
   <p class="hint">PDF, অডিও বা ছবি একসাথে বাছুন (প্রতিটি ২০ MB পর্যন্ত)। ফাইলের নাম থেকে শিরোনাম হবে, পরে বদলানো যায়।</p>
@@ -9,5 +10,5 @@
   <p class="hint">অথবা লিংক পেস্ট করুন, প্রতি লাইনে <b>শিরোনাম | https://লিংক</b></p><textarea id="ln" rows="4" placeholder="সূরা ফাতিহা | https://drive.google.com/..."></textarea><button id="al" type="button">লিংকগুলো যোগ করুন</button></div>
  <div class="card"><h3 id="ct">ফোল্ডারের ফাইল</h3><div id="fi"></div></div>
  <p id="msg" class="err" role="status"></p></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="js/config.js"></script><script src="js/icons.js"></script><script src="js/admin-library.js"></script><script src="js/admin-shell.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="js/config.js"></script><script src="js/icons.js"></script><script src="js/surahs.js"></script><script src="js/admin-library.js"></script><script src="js/admin-shell.js"></script>
 </body></html>

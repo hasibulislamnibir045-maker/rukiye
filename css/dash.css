@@ -28,3 +28,12 @@
 .dsh form label{font-size:.82rem;font-weight:600}.dsh .msg{margin:8px 0 0;color:var(--em)}
 
 .bhist{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}.bl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem;padding:3px 0}
+
+/* class calendar in the student panel */
+.dcal .cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dcal .cal-nav button{width:36px;height:36px;border-radius:50%;padding:0;margin:0}
+.dcal .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dcal .cal small{font-size:.72rem;font-weight:600}
+.dcal .cal span{padding:6px 0;border-radius:8px}
+.dcal .cal .has{background:#dff0e5;font-weight:700;box-shadow:inset 0 -3px 0 #d6ad55;cursor:pointer}
+.dcal .cal .today{background:#064e3b;color:#fff}

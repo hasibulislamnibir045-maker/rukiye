@@ -82,9 +82,9 @@
   }
 
   /* ---- courses preview ---- */
-  const { data: courses } = await sb.from('courses').select('*,batches(name,starts_on)').eq('is_published', true).limit(6);
+  const { data: courses } = await sb.from('courses').select('*,batches(name,starts_on)').eq('is_published', true);
   if (courses?.length) {
-    for (const c of courses) {
+    for (const c of [mainCourse(courses)]) {
       const card = el('div', 'card course');
       let top = el('div', 'thumb', (c.duration_days || 25).toLocaleString('bn-BD') + ' দিন');
       if (c.video_url) {
@@ -103,8 +103,8 @@
 
   /* ---- upcoming classes (public list; zoom only for enrolled via RLS) ---- */
   const { data: user } = await sb.auth.getUser();
-  const { data: sessions } = await sb.from('class_sessions').select('*,batches(name,courses(title))').gte('starts_at', new Date().toISOString()).neq('status', 'cancelled').order('starts_at').limit(6);
-  if (sessions?.length) {
+  const sessions = (await schedule()).filter(c => new Date(c.starts_at) >= Date.now() - 36e5).slice(0, 6);
+  if (sessions.length) {
     sessions.forEach(cl => {
       const row = el('div', 'cls-row');
       const info = el('div');
@@ -165,8 +165,8 @@
 
   /* ---- numbers under the hero: real counts only ---- */
   const count = async (t, col, val) => (await sb.from(t).select('id', { count: 'exact', head: true }).eq(col, val)).count || 0;
-  const nums = await Promise.all([count('courses', 'is_published', true), count('review_videos', 'is_active', true), count('events', 'is_active', true)]);
-  const cards = [['book', nums[0], 'কোর্স'], ['play', nums[1], 'ভিডিও'], ['cal', nums[2], 'ইভেন্ট']].filter(x => x[1] > 0).map(([i, n, t]) => [i, n.toLocaleString('bn-BD'), t]);
+  const nums = await Promise.all([count('review_videos', 'is_active', true), count('events', 'is_active', true)]);
+  const cards = [['play', nums[0], 'ভিডিও'], ['cal', nums[1], 'ইভেন্ট']].filter(x => x[1] > 0).map(([i, n, t]) => [i, n.toLocaleString('bn-BD'), t]);
   if (s.stat1_value) cards.splice(1, 0, ['users', s.stat1_value, s.stat1_label || '']);
   cards.forEach(([i, n, t]) => { const d = el('div'); d.append(icon(i), el('b', null, n), el('span', null, t)); $('hstats').append(d); });
   $('hstats').hidden = !cards.length;
@@ -182,6 +182,7 @@
 
   /* ---- two-colour headings and slider arrows ---- */
   document.querySelectorAll('.hero h1, .sec-head h2').forEach(twoTone);
+  if ($('course-grid').children.length < 2) document.querySelector('.arrows')?.remove();
   document.querySelectorAll('.arrows button').forEach(b => { b.onclick = () => $('course-grid').scrollBy({ left: b.dataset.go * 300, behavior: 'smooth' }); });
 
   /* ---- reveal on scroll ---- */
@@ -199,7 +200,7 @@ async function extras(s) {
 
   /* 25-day course: settings first, the published course record fills the gaps */
   const published = await list(sb.from('courses').select('*').eq('is_published', true));
-  const course = published.find(c => c.duration_days === 25) || published[0];
+  const course = mainCourse(published, await list(sb.from('batches').select('course_id')));
   (s.course25_topics || '').split('\n').map(x => x.trim()).filter(Boolean).forEach(x => $('c25-topics').append(el('li', null, x)));
   const fee = s.course25_fee || (course?.fee_bdt != null ? '৳' + Number(course.fee_bdt).toLocaleString('bn-BD') : '');
   [['কোর্স ফি', fee], ['মেয়াদ', '২৫ দিন'], ['ক্লাসের সময়', s.course25_time], ['সার্টিফিকেট', s.course25_certificate]]
@@ -253,7 +254,7 @@ async function extras(s) {
     if (isLink(e.link_url)) { const a = el('a', 'btn-s', 'বিস্তারিত'); a.href = e.link_url; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
     $('ev-list').append(row);
   });
-  calendar(await list(sb.from('events').select('*').eq('is_active', true)), await list(sb.from('class_sessions').select('*').neq('status', 'cancelled')), kinds);
+  calendar(await list(sb.from('events').select('*').eq('is_active', true)), await schedule(), kinds);
 
   const faqs = await list(sb.from('faqs').select('*').eq('is_active', true).order('sort_order'));
   faqs.forEach(f => { const d = el('details', 'faq'); d.append(el('summary', null, f.question), el('p', 'pre', f.answer)); $('faq-list').append(d); });
@@ -382,4 +383,16 @@ function twoTone(node) {
   if (words.length < 2) return;
   const cut = Math.ceil(words.length / 2);
   node.replaceChildren(el('em', null, words.slice(0, cut).join(' ')), ' ' + words.slice(cut).join(' '));
+}
+
+// enrolled students read their own rows (with Zoom link); visitors get dates and titles from 09 SQL
+let scheduleRows;
+function schedule() {
+  return scheduleRows ||= (async () => {
+    const [own, pub] = await Promise.all([
+      sb.from('class_sessions').select('*,batches(name,courses(title))').neq('status', 'cancelled').order('starts_at'),
+      sb.rpc('public_schedule')]);
+    const key = c => Date.parse(c.starts_at) + c.title, mine = own.data || [], seen = new Set(mine.map(key));
+    return [...mine, ...(pub.data || []).filter(c => !seen.has(key(c)))].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  })();
 }
