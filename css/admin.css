@@ -110,3 +110,46 @@ td.pre{white-space:pre-line}
 .cacts{display:flex;flex-wrap:wrap;gap:6px}.wrap .cacts .btn-s{margin:0!important;padding:5px 12px;font-size:.78rem;text-decoration:none;color:#fff}
 .bline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem;padding:6px 0;margin-top:8px}.wrap .bline button{padding:3px 12px;font-size:.74rem;flex:none}
 .stu{border-top:1px solid var(--line);padding:8px 0}.stu small{display:block;color:var(--muted)}.hint{font-size:.82rem;color:var(--muted)}
+
+/* ═══ v5: একাডেমি-ধাঁচের প্যানেল ═══ */
+:root{--brand:#4338ca;--deep:#0f1235;--teal:#4f46e5;--gold:#6366f1;--cream:#f3f5fb;--ink:#14213d;--muted:#5d6b85;--line:#e4e8f4}
+body.ashell{background:var(--cream);padding:0 0 0 262px}
+.side{inset:0 auto 0 0;width:262px;flex-direction:column;overflow-x:hidden;overflow-y:auto;padding:18px 14px 26px;border:0;background:linear-gradient(185deg,#0f1235 0%,#1b1f5e 55%,#2a1f6b 100%);z-index:60}
+.side .logo{display:flex;color:#fff}.side .logo .ic{width:42px;height:42px;padding:9px;border-radius:13px;color:#2a1200;background:linear-gradient(135deg,#f97316,#fbbf24)}
+.side small.grp{display:block;color:#9aa5dc;font-weight:700;padding:14px 10px 4px}
+.side a{flex-direction:row;gap:11px;font-size:.93rem;color:#cbd2f2;padding:9px 11px;margin-bottom:2px;white-space:nowrap}
+.side a .em{width:30px;height:30px;border-radius:9px;background:#ffffff14;display:grid;place-items:center;flex:none;font-size:15px}
+.side a.on{background:linear-gradient(90deg,#6366f1,#4f46e5);color:#fff;box-shadow:0 8px 20px #4f46e55e}
+.scrim{position:fixed;inset:0;background:#0f123580;z-index:55;display:none}
+.atop{justify-content:flex-start}.atop>div:not(.acts){flex:1;min-width:0}.atop h1{color:var(--ink)}
+.atop .burger{display:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--brand);font-size:1.3rem;cursor:pointer}
+.wrap .card,.card{border:0;border-radius:18px;box-shadow:0 1px 2px #14213d0d,0 10px 28px #14213d0f}
+.wrap h3,.panels h3{color:var(--ink)}
+.wrap button,.adm button,.btn-s{background:linear-gradient(135deg,#6366f1,#4f46e5);border-radius:12px}
+.wrap input,.wrap select,.wrap textarea{border:1.5px solid #dfe4f1;background:#fbfcff}
+.wrap input:focus,.wrap select:focus,.wrap textarea:focus{outline:0;border-color:#6366f1;box-shadow:0 0 0 4px #6366f11f}
+.toast{background:#1b1f5e}
+.alertbar{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#f97316,#f59e0b);color:#fff!important;border-radius:16px;padding:13px 18px;margin-bottom:16px;text-decoration:none;font-weight:700;box-shadow:0 12px 26px #f9731640}
+.sech{margin:22px 0 10px;font-size:1.05rem;color:var(--ink)}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.tiles a{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:#fff;color:var(--ink);text-decoration:none;border-radius:18px;padding:14px 6px;font-size:.84rem;font-weight:600;line-height:1.45;box-shadow:0 1px 2px #14213d0d,0 10px 24px #14213d12}
+.tiles a:hover{transform:translateY(-3px)}
+.tiles i{font-style:normal;font-size:1.5rem;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#eef0ff}
+.tiles small{color:var(--muted);font-weight:500}
+
+/* আপলোড ফর্ম */
+.types{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.types a{flex:none;text-decoration:none;color:var(--brand);background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:600;font-size:.88rem}
+.types a.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.sec-block{border:1.5px dashed #cfd5f0;border-radius:14px;padding:10px 12px;margin:10px 0}
+.wrap button.plain{background:#fff;color:#4338ca;border:1px solid #dfe4f1}
+.wrap button.del{background:#fff;color:#dc2626;border:1px solid #fecaca}
+.wrap textarea[lang=ar]{font-family:'Amiri',serif;font-size:1.35rem;line-height:2}
+.row .grow{flex:1;min-width:0;overflow-wrap:anywhere}.wrap .row button{padding:4px 12px;font-size:.8rem}
+
+@media(max-width:900px){
+  body.ashell{padding:0}
+  .side{width:274px;max-width:86vw;transform:translateX(-105%);transition:transform .25s}
+  .side.open{transform:none}.side.open+.scrim{display:block}
+  .atop .burger{display:block}
+}

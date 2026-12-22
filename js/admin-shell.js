@@ -1,32 +1,37 @@
 // Sidebar, top bar and super-admin check shared by every admin page.
 // This is only the screen gate; the database (RLS) is what really protects the data.
 (() => {
+  const post = t => 'admin-post.html?type=' + t;
   const menu = [
-    ['', [['admin.html', 'chart', 'ড্যাশবোর্ড']]],
-    ['ওয়েবসাইট', [['admin-settings.html', 'gear', 'সেটিংস'], ['admin-site.html', 'layout', 'হোমপেজ ও সেবা'], ['admin-content.html', 'book', 'রিভিউ ও লাইব্রেরি'], ['admin-library.html', 'book', 'লাইব্রেরি ফোল্ডার'], ['admin-videos.html', 'video', 'ভিডিও']]],
-    ['শিক্ষা', [['admin-courses.html', 'users', 'কোর্স ও ভর্তি'], ['admin-lessons.html', 'play', 'ক্লাস ও PDF'], ['admin-office.html?s=class', 'cal', 'ক্লাস ক্যালেন্ডার'], ['admin-certs.html', 'cert', 'সার্টিফিকেট']]],
-    ['ব্যবস্থাপনা', [['admin-office.html', 'money', 'অফিস ও হিসাব']]]
+    ['', [['admin.html', '📊', 'ড্যাশবোর্ড']]],
+    ['কোর্স ও ক্লাস', [['admin-courses.html', '🎓', 'কোর্স ও ভর্তি'], ['admin-lessons.html', '🎬', 'ক্লাস ও PDF'], ['admin-office.html?s=class', '📅', 'রুটিন ও ক্যালেন্ডার'], ['admin-certs.html', '🏅', 'সার্টিফিকেট']]],
+    ['ইসলামিক লাইব্রেরি', [[post('surah'), '📖', 'সূরা'], [post('ayat'), '🕌', 'আয়াত'], [post('dua'), '🤲', 'দোয়া'], [post('ruqyah'), '📝', 'রুকইয়াহ আর্টিকেল'], [post('protection'), '🛡️', 'সুরক্ষার আমল'], [post('hijama'), '🩺', 'হিজামা'], [post('audio'), '🎧', 'অডিও'], [post('masail'), '❓', 'মাসআলা'], [post('misc'), '🗂️', 'বিবিধ'], ['admin-library.html', '📁', 'ফোল্ডার ও ফাইল']]],
+    ['ওয়েবসাইট', [['admin-settings.html', '⚙️', 'সেটিংস'], ['admin-site.html', '🖼️', 'হোমপেজ ও সেবা'], ['admin-videos.html', '▶️', 'ভিডিও রিভিউ'], ['admin-content.html', '✍️', 'লিখিত রিভিউ ও বিভাগ']]],
+    ['ব্যবস্থাপনা', [['admin-office.html', '💰', 'অফিস ও হিসাব']]]
   ];
-  const here = location.pathname.split('/').pop() || 'admin.html';
+  const here = location.pathname.split('/').pop() || 'admin.html', full = here + location.search;
   const node = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const side = node('aside', 'side'), logo = node('div', 'logo');
+  const side = node('aside', 'side'), logo = node('div', 'logo'), scrim = node('div', 'scrim');
   logo.append(icon('book'), node('span', null, 'সুপার অ্যাডমিন প্যানেল')); side.append(logo);
   let title = 'অ্যাডমিন';
+  const all = menu.flatMap(m => m[1]), active = all.find(i => i[0] === full) || all.find(i => i[0] === here);
   menu.forEach(([group, items]) => {
     if (group) side.append(node('small', 'grp', group));
-    items.forEach(([href, ic, label]) => {
-      const a = node('a', href === here ? 'on' : null); a.href = href; a.append(icon(ic), node('span', null, label)); side.append(a);
-      if (href === here) title = label;
+    items.forEach(item => {
+      const [href, ic, label] = item, a = node('a', item === active ? 'on' : null); a.href = href; a.append(node('span', 'em', ic), node('span', null, label)); side.append(a);
+      if (item === active) title = label;
     });
   });
-  const top = node('header', 'atop'), left = node('div'), acts = node('div', 'acts');
+  const top = node('header', 'atop'), left = node('div'), acts = node('div', 'acts'), burger = node('button', 'burger', '☰');
+  burger.type = 'button'; burger.setAttribute('aria-label', 'মেনু');
+  burger.onclick = () => side.classList.add('open'); scrim.onclick = () => side.classList.remove('open');
   left.append(node('h1', null, title), node('small', null, new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long' })));
   const view = node('a', 'chip'); view.href = 'index.html'; view.append(icon('globe'), node('span', null, 'ওয়েবসাইট দেখুন'));
   const out = node('button', 'chip'); out.append(icon('out'), node('span', null, 'লগআউট'));
   out.onclick = async () => { await sb.auth.signOut(); location.href = 'login.html?next=admin.html'; };
-  acts.append(view, out); top.append(left, acts);
-  document.body.classList.add('ashell'); document.body.prepend(side, top);
-  side.querySelector('a.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  acts.append(view, out); top.append(burger, left, acts);
+  document.body.classList.add('ashell'); document.body.prepend(side, scrim, top);
+  side.querySelector('a.on')?.scrollIntoView({ block: 'nearest' });
 
   // show every status message as a toast, so it is seen even when the page is scrolled
   const msg = document.getElementById('msg');

@@ -24,18 +24,35 @@ function row(href, no, name, small) {
   return a;
 }
 const audioNode = url => { const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = url; return a; };
+// "## " at the start of a line makes a sub-heading inside an article
+function article(text) {
+  return text.split(/^##\s+/m).flatMap((part, i) => {
+    if (!i) return part.trim() ? [el('p', 'pre', part.trim())] : [];
+    const [head, ...rest] = part.split('\n'), body = rest.join('\n').trim();
+    return [el('h3', null, head.trim()), ...(body ? [el('p', 'pre', body)] : [])];
+  });
+}
 function content(r) {
   const out = [];
+  const block = (label, text) => { const d = el('div', 'lb-block'); d.append(el('b', null, label), el('p', 'pre', text)); return d; };
   if (isLink(r.image_url)) out.push(img(r.image_url));
   if (r.arabic) { const p = el('p', 'arabic', r.arabic); p.lang = 'ar'; p.dir = 'rtl'; out.push(p); }
-  if (r.pronunciation) out.push(el('p', 'pre', 'উচ্চারণ: ' + r.pronunciation));
-  if (r.translation) out.push(el('p', 'pre', 'অর্থ: ' + r.translation));
-  if (r.description || r.answer) out.push(el('p', 'pre', r.description || r.answer));
+  if (r.pronunciation) out.push(block('উচ্চারণ', r.pronunciation));
+  if (r.translation) out.push(block('অর্থ', r.translation));
+  if (r.description || r.answer) out.push(...article(r.description || r.answer));
   if (r.reciter) out.push(el('p', null, 'তিলাওয়াত: ' + r.reciter));
-  if (r.reference) out.push(el('p', null, 'সূত্র: ' + r.reference));
+  if (r.reference) out.push(el('p', 'lb-ref', 'সূত্র: ' + r.reference));
   if (isLink(r.audio_url)) out.push(audioNode(r.audio_url));
   if (isLink(r.pdf_url)) { const a = el('a', null, '📄 PDF খুলুন'); a.href = r.pdf_url; a.target = '_blank'; a.rel = 'noopener'; out.push(a); }
   return out;
+}
+// a surah folder reads as one continuous page, ayah by ayah
+function surah(list) {
+  const tools = el('div', 'lb-tools'), btn = (t, n) => { const b = el('button', null, t); b.type = 'button'; b.onclick = () => setSize(size + n); return b; };
+  tools.append(btn('অ−', -.1), btn('অ+', .1));
+  box.replaceChildren(tools, ...list.map(r => {
+    const a = el('article', 'lb-read'); a.append(el('span', 'lb-num', bnum(r.sort_order || list.indexOf(r) + 1)), ...content({ ...r, reference: null })); return a;
+  }));
 }
 // audio and questions open in place
 function accordion(r, no, icon) {
@@ -103,6 +120,7 @@ $lb('moon').onclick = () => { const on = !document.body.classList.contains('dark
   if (!sub) showHero(cat.slug);
   const folders = sub ? [] : kids;
   if (!data.length && !folders.length) { search.hidden = true; return empty('এই বিভাগে শিগগিরই বিষয়বস্তু যোগ করা হবে ইনশাআল্লাহ।'); }
+  if (sub?.slug.startsWith('surah-') && data.length) { search.hidden = false; return surah(data); }
   const n = folders.length;
   box.replaceChildren(
     ...folders.map((k, i) => row(`?cat=${cat.slug}&sub=${k.slug}`, k.slug.startsWith('surah-') ? k.sort_order : i + 1, k.name)),
