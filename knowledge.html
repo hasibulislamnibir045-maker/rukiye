@@ -9,23 +9,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/v4.css">
 <link rel="stylesheet" href="css/v5.css">
+<link rel="stylesheet" href="css/library.css">
 </head>
-<body>
-<header class="nav-wrap"><nav class="nav">
-  <a class="brand" href="index.html">রুকইয়াহ শরইয়াহ হেলিং সেন্টার</a>
-  <div class="mini-links"><a href="index.html">হোম</a><a href="courses.html">কোর্স</a><a href="knowledge.html">লাইব্রেরি</a></div>
-</nav></header>
-<main class="wrap page">
-<div class="sec-head"><span class="orn">❖ ❖ ❖</span><h1>ইসলামিক লাইব্রেরি</h1></div>
-<div class="tabs cats" id="cats"></div>
-<div class="tabs subs" id="subs" hidden></div>
-<input class="search" id="q" type="search" placeholder="এই বিভাগে খুঁজুন..." aria-label="খুঁজুন">
+<body class="lib">
+<header class="lb-bar"><a id="back" href="index.html" aria-label="পেছনে">←</a><h1 id="title">রুকইয়াহ ও আয়াত</h1><button id="moon" type="button" aria-label="রাতের রং">☾</button></header>
+<main class="lb-main">
+<div class="lb-hero" id="hero" hidden></div>
+<input class="search" id="q" type="search" placeholder="এখানে খুঁজুন..." aria-label="খুঁজুন">
+<div class="lb-grid" id="tiles"></div>
 <div class="stack" id="items" aria-live="polite"><p class="center">লোড হচ্ছে...</p></div>
 </main>
-<footer><div class="wrap foot-links"><a href="index.html">হোম</a><a href="privacy.html">প্রাইভেসি পলিসি</a><a href="terms.html">শর্তাবলি</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/common.js"></script>
+<script src="js/libicons.js"></script>
 <script src="js/knowledge.js"></script>
 </body>
 </html>
