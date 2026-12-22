@@ -1,0 +1,32 @@
+/* v11: everything a little smaller, and a clearly readable director name */
+html{font-size:15px}
+.hero .portrait .nameplate,.portrait .nameplate{position:relative;z-index:4}
+.hero .portrait .nameplate{margin-top:40px}
+.hero .nameplate b{font-size:1.25rem;font-weight:800;color:#04382b;line-height:1.5}
+.hero .nameplate small{font-size:.8rem;font-weight:500;color:#3f564d}
+.owner h2{font-weight:800;color:#04382b}
+@media(max-width:700px){
+  html{font-size:14px}
+  body{line-height:1.65}
+  .hero-in{padding-top:30px}
+  .hero .portrait{width:136px}
+  .hero .portrait .nameplate{margin-top:32px;width:max-content;max-width:88vw}
+  .hero .nameplate b{font-size:1.2rem}
+  #raqi .owner h2{font-size:1.1rem}
+  .wrap{padding-left:12px;padding-right:12px}
+  .wrap .card{padding:13px}
+  .phero{padding:16px}
+  .wrap button,.btn.fill{font-size:.9rem;padding:8px 18px}
+}
+/* library tiles, director page and login banner */
+@media(max-width:700px){
+  .lb-grid{gap:10px}
+  a.lb-tile{padding:12px 8px 10px;gap:5px;border-radius:60px 60px 14px 14px}
+  .lb-ic{width:52px;height:52px}
+  .lb-hero{padding:30px 16px 14px;margin-bottom:12px}
+  .lb-hero .arabic{font-size:1.3rem;line-height:1.9}
+  .profile-card .owner-photo{width:140px;margin:20px auto 28px}
+  .auth-side{padding:24px 20px;gap:8px}
+  .auth-side .ar{font-size:1.4rem}
+  .auth-side h1{font-size:1.3rem}
+}

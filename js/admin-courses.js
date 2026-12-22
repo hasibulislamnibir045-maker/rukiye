@@ -108,14 +108,14 @@ function drawCourses(lessons) {
     [['শিক্ষার্থী', mine.filter(x => x.status === 'approved' || x.status === 'completed').length], ['অপেক্ষায়', mine.filter(x => x.status === 'pending').length], ['ক্লাস', n], ['ব্যাচ', bs.length]]
       .forEach(([t, v]) => { const s = el('span', t); s.prepend(el('b', bn(v))); stats.append(s); });
     const bar = el('div', null, 'prog'), fill = el('i'); fill.style.width = total ? Math.min(100, n / total * 100) + '%' : '0'; bar.append(fill);
-    const lessonsLink = el('a', 'ক্লাস ও PDF', 'btn-s'); lessonsLink.href = 'admin-lessons.html?course=' + c.id;
+    const lessonsLink = el('a', 'ভিডিও, PDF, অ্যাসাইনমেন্ট', 'btn-s'); lessonsLink.href = 'admin-lessons.html?course=' + c.id;
     const view = el('a', 'পেজ দেখুন', 'btn-s'); view.href = 'courses.html';
     const acts = el('div', null, 'cacts');
     acts.append(lessonsLink, extra.length ? btn('অন্য কোর্স এখানে মেশান', () => mergeInto(c)) : '', btn('পরের ব্যাচ', () => { showTab('add'); $('nbc').value = c.id; suggestNext(); $('nb').scrollIntoView({ behavior: 'smooth' }); }), btn('রুটিন', () => { showTab('add'); if (bs[0]) $('rb').value = bs[0].id; $('rf').scrollIntoView({ behavior: 'smooth' }); }), btn('সম্পাদনা', () => {
       editCourse = c; $('newcourse').hidden = false; $('ct').value = c.title; $('cd').value = c.description || ''; $('cv').value = c.video_url || ''; $('cfee').value = c.fee_bdt; $('cdays').value = c.duration_days; $('cp').checked = c.is_published;
       $('cft').textContent = 'কোর্স সম্পাদনা'; $('cgo').textContent = 'আপডেট করুন'; $('ccancel').hidden = false; showTab('add'); $('cf').scrollIntoView({ behavior: 'smooth' });
     }), btn(c.is_published ? 'লুকান' : 'প্রকাশ করুন', async () => { if (await guard(sb.from('courses').update({ is_published: !c.is_published }).eq('id', c.id))) load(); }), view);
-    card.append(top, el('small', `ফি ৳${c.fee_bdt} · ${bn(total)} দিন`), stats, bar, zoomForm(bs), acts);
+    card.append(top, el('small', `ফি ৳${c.fee_bdt} · ${bn(total)} দিন`), stats, bar, zoomForm(bs), groupForm(c), acts);
     bs.forEach(b => {
       const line = el('div', null, 'row bline'); line.append(el('span', `${b.name} · শুরু ${b.starts_on || '—'} · আসন ${b.seats}`), btn('বদলান', async () => {
         const { data: L } = await sb.from('batch_links').select('*').eq('batch_id', b.id).maybeSingle();
@@ -145,6 +145,29 @@ function zoomForm(bs) {
     say(error ? 'রুটিনের লিংক বদলায়নি: ' + error.message : 'Zoom লিংক সেভ হয়েছে ✓');
   };
   return f;
+}
+
+// optional WhatsApp / Messenger ... links shown to enrolled students; an empty box removes the link
+const GKINDS = [['whatsapp', 'WhatsApp গ্রুপ'], ['messenger', 'Messenger গ্রুপ'], ['telegram', 'Telegram গ্রুপ'], ['facebook', 'Facebook গ্রুপ'], ['other', 'অন্য লিংক']];
+function groupForm(c) {
+  const box = el('details'), f = el('form'), save = el('button', 'গ্রুপ লিংক সেভ করুন');
+  box.append(el('summary', 'WhatsApp / Messenger গ্রুপ লিংক (ঐচ্ছিক)'), f);
+  const inputs = GKINDS.map(([kind, name]) => { const l = el('label', name), i = el('input'); i.type = 'url'; i.placeholder = 'https://...'; i.id = l.htmlFor = 'g-' + kind; f.append(l, i); return [kind, i]; });
+  f.append(save); save.disabled = true;
+  sb.from('course_links').select('*').eq('course_id', c.id).then(({ data, error }) => {
+    if (error) return f.prepend(el('p', 'আগে Supabase-এ 11_course_system.sql ফাইলটি run করুন।', 'err'));
+    (data || []).forEach(r => { const hit = inputs.find(x => x[0] === r.kind); if (hit) hit[1].value = r.url; });
+    save.disabled = false;
+  });
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const set = inputs.filter(([, i]) => i.value.trim()), none = inputs.filter(([, i]) => !i.value.trim()).map(x => x[0]);
+    if (set.some(([, i]) => badLink(i.value.trim()))) return say('লিংক https:// দিয়ে শুরু হতে হবে');
+    if (set.length && !(await guard(sb.from('course_links').upsert(set.map(([kind, i]) => ({ course_id: c.id, kind, url: i.value.trim() })), { onConflict: 'course_id,kind' })))) return;
+    if (none.length) { const { error } = await sb.from('course_links').delete().eq('course_id', c.id).in('kind', none); if (error) return say('হয়নি: ' + error.message); }
+    say('গ্রুপ লিংক সেভ হয়েছে ✓');
+  };
+  return box;
 }
 
 // the next batch of the same course: copies Zoom link, note and the class routine, shifted to the new start date
