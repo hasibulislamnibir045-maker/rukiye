@@ -1,6 +1,6 @@
 // লাইব্রেরির বিভাগ আইকন (নিজেদের আঁকা SVG)
 (() => {
-  const ink = '#1c2340', blue = '#4a86f0', soft = '#bcd6ff', gold = '#f6b23c', red = '#e8476f';
+  const ink = '#053b2c', blue = '#0f8a66', soft = '#bfe3cf', gold = '#d6ad55', red = '#c8553d';
   const s = body => `<svg viewBox="0 0 64 64" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   const LIB_ICONS = {
     ayat: s(`<path d="M8 18c9-3 17-2 24 4 7-6 15-7 24-4v22c-9-3-17-2-24 4-7-6-15-7-24-4z" fill="${soft}"/><path d="M32 22v22"/><path d="M16 44l32 12M48 44L16 56" stroke="${blue}" stroke-width="4"/>`),
