@@ -5,7 +5,7 @@
   const bn = n => Number(n || 0).toLocaleString('bn-BD');
   const greet = () => { const hr = new Date().getHours(); return hr < 12 ? 'সুপ্রভাত' : hr < 16 ? 'শুভ দুপুর' : hr < 19 ? 'শুভ বিকেল' : 'শুভ সন্ধ্যা'; };
   const failed = [];
-  const rows = async (name, q) => { const { data, error } = await q; if (error) failed.push(name); return data || []; };
+  const rows = async (name, q) => { const { data, error } = await q; if (error) failed.push(`${name}: ${error.message}`); return data || []; };
 
   const [profiles, enroll, courses, appts, sessions, payments, subs] = await Promise.all([
     rows('profiles', sb.from('profiles').select('full_name,phone,created_at').order('created_at', { ascending: false })),
@@ -51,7 +51,7 @@
 
   box.replaceChildren(...[
     h('div', 'banner', h('small', null, new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long' })), h('h2', null, 'আসসালামু আলাইকুম, ' + greet()), h('p', null, 'পুরো ওয়েবসাইট এখান থেকে নিয়ন্ত্রণ করুন।')),
-    failed.length ? h('p', 'err', `কিছু তথ্য আনা যায়নি (${failed.join(', ')}). 05 SQL run করা আছে কিনা দেখুন।`) : null,
+    failed.length ? h('p', 'err', `কিছু তথ্য আনা যায়নি (${failed.join('; ')})। 10 SQL run করুন।`) : null,
     h('div', 'quick', link('admin-site.html', 'chip', icon('layout'), 'হোমপেজ সাজান'), link('admin-site.html#banner', 'chip', icon('layout'), 'ব্যানার ছবি'), link('admin-videos.html', 'chip', icon('video'), 'ভিডিও যোগ'), link('admin-content.html', 'chip', icon('book'), 'লাইব্রেরিতে যোগ'), link('admin-courses.html', 'chip', icon('users'), 'কোর্স ও ব্যাচ'), link('admin-settings.html', 'chip', icon('gear'), 'সাইট সেটিংস')),
     h('div', 'kpis', ...cards),
     h('div', 'panels',
