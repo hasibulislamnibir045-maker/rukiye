@@ -65,7 +65,7 @@
     waiting ? link('admin-courses.html', 'alertbar', `⏳ ${bn(waiting)}টি ভর্তির আবেদন অনুমোদনের অপেক্ষায় →`) : null,
     h('div', 'kpis', ...cards),
     h('h3', 'sech', 'কোর্স ও ক্লাস'),
-    tiles([['admin-courses.html', '🎓', 'কোর্স ও ভর্তি'], ['admin-office.html?s=class', '📅', 'রুটিন', sessions.length], ['admin-lessons.html', '🎬', 'ক্লাস ও PDF', lessons.length], ['admin-certs.html', '🏅', 'সার্টিফিকেট']]),
+    tiles([['admin-courses.html', '🎓', 'কোর্স ও ভর্তি'], ['admin-office.html?s=class', '📅', 'রুটিন', sessions.length], ['admin-lessons.html', '🎬', 'ভিডিও, PDF, অ্যাসাইনমেন্ট', lessons.length], ['admin-certs.html', '🏅', 'সার্টিফিকেট']]),
     h('h3', 'sech', 'ইসলামিক লাইব্রেরিতে যোগ করুন'),
     tiles([post('surah', '📖', 'সূরা'), post('ayat', '🕌', 'আয়াত', inside('ayat')), post('dua', '🤲', 'দোয়া', inside('dua')), post('ruqyah', '📝', 'রুকইয়াহ', inside('ruqyah')), post('protection', '🛡️', 'আমল', inside('protection')), post('hijama', '🩺', 'হিজামা', inside('hijama')), post('audio', '🎧', 'অডিও', audios.length), post('masail', '❓', 'মাসআলা', masail.length), post('misc', '🗂️', 'বিবিধ', inside('misc'))]),
     h('h3', 'sech', 'ওয়েবসাইট'),

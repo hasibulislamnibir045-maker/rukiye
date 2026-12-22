@@ -4,7 +4,7 @@
   const post = t => 'admin-post.html?type=' + t;
   const menu = [
     ['', [['admin.html', '📊', 'ড্যাশবোর্ড']]],
-    ['কোর্স ও ক্লাস', [['admin-courses.html', '🎓', 'কোর্স ও ভর্তি'], ['admin-lessons.html', '🎬', 'ক্লাস ও PDF'], ['admin-office.html?s=class', '📅', 'রুটিন ও ক্যালেন্ডার'], ['admin-certs.html', '🏅', 'সার্টিফিকেট']]],
+    ['কোর্স ও ক্লাস', [['admin-courses.html', '🎓', 'কোর্স ও ভর্তি'], ['admin-lessons.html', '🎬', 'ভিডিও, PDF, অ্যাসাইনমেন্ট'], ['admin-office.html?s=class', '📅', 'রুটিন ও ক্যালেন্ডার'], ['admin-certs.html', '🏅', 'সার্টিফিকেট']]],
     ['ইসলামিক লাইব্রেরি', [[post('surah'), '📖', 'সূরা'], [post('ayat'), '🕌', 'আয়াত'], [post('dua'), '🤲', 'দোয়া'], [post('ruqyah'), '📝', 'রুকইয়াহ আর্টিকেল'], [post('protection'), '🛡️', 'সুরক্ষার আমল'], [post('hijama'), '🩺', 'হিজামা'], [post('audio'), '🎧', 'অডিও'], [post('masail'), '❓', 'মাসআলা'], [post('misc'), '🗂️', 'বিবিধ'], ['admin-library.html', '📁', 'ফোল্ডার ও ফাইল']]],
     ['ওয়েবসাইট', [['admin-settings.html', '⚙️', 'সেটিংস'], ['admin-site.html', '🖼️', 'হোমপেজ ও সেবা'], ['admin-videos.html', '▶️', 'ভিডিও রিভিউ'], ['admin-content.html', '✍️', 'লিখিত রিভিউ ও বিভাগ']]],
     ['ব্যবস্থাপনা', [['admin-office.html', '💰', 'অফিস ও হিসাব']]]

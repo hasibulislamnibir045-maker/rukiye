@@ -5,7 +5,7 @@ async function ok(p) { const { error } = await p; if (error) { say('হয়ন
   const { data: { user } } = await sb.auth.getUser(); if (!user) return location.href = 'login.html?next=admin-lessons.html';
   const { data: cs } = await sb.from('courses').select('id,title'); (cs || []).forEach(c => { const o = el('option', c.title); o.value = c.id; $('c').append(o); });
   const want = new URLSearchParams(location.search).get('course'); if (want) $('c').value = want;
-  $('c').onchange = load; load();
+  $('c').onchange = () => { load(); loadAssignments(); }; load(); loadAssignments();
 })();
 $('lf').onsubmit = async e => {
   e.preventDefault();
@@ -57,4 +57,50 @@ async function load() {
       if (await ok(sb.from('media_links').insert({ lesson_id: l.id, kind: k.value, url: u.value.trim(), title: t.value, provider: providerOf(u.value) }))) load(); };
     card.append(f); box.append(card);
   }
+}
+
+// Assignments of the selected course: give one, read the answers, mark them checked.
+$('afile').onchange = async () => {
+  const file = $('afile').files[0]; if (!file) return;
+  if (file.size > 20 * 1024 * 1024) return say('ফাইল ২০ MB-এর বেশি। Google Drive-এ রেখে লিংক দিন।');
+  say('আপলোড হচ্ছে...');
+  const path = `lessons/${crypto.randomUUID()}.${(file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+  const { error } = await sb.storage.from('site-images').upload(path, file, { contentType: file.type });
+  if (error) return say('আপলোড হয়নি: ' + error.message);
+  $('au').value = sb.storage.from('site-images').getPublicUrl(path).data.publicUrl; say('আপলোড হয়েছে ✓');
+};
+$('af').onsubmit = async e => {
+  e.preventDefault();
+  const course_id = $('c').value, file_url = $('au').value.trim();
+  if (!course_id) return say('আগে একটি কোর্স যোগ করুন।');
+  if (file_url && !/^https:\/\//.test(file_url)) return say('লিংক https:// দিয়ে শুরু হতে হবে');
+  if (await ok(sb.from('assignments').insert({ course_id, title: $('at').value.trim(), details: $('ad').value.trim(), due_on: $('adue').value || null, file_url: file_url || null }))) { e.target.reset(); say('অ্যাসাইনমেন্ট দেওয়া হয়েছে ✓'); loadAssignments(); }
+};
+async function loadAssignments() {
+  const box = $('al'); box.replaceChildren(); if (!$('c').value) return;
+  const { data: A, error } = await sb.from('assignments').select('*').eq('course_id', $('c').value).order('created_at', { ascending: false });
+  if (error) return box.append(el('p', 'আগে Supabase-এ 11_course_system.sql ফাইলটি run করুন।', 'err'));
+  if (!A?.length) return;
+  const [{ data: S }, { data: P }] = await Promise.all([
+    sb.from('assignment_submissions').select('*').in('assignment_id', A.map(a => a.id)),
+    sb.from('profiles').select('id,full_name,phone')]);
+  box.replaceChildren(...A.map(a => {
+    const list = (S || []).filter(s => s.assignment_id === a.id), d = el('details'), head = el('div', null, 'row');
+    d.append(el('summary', `${a.title} — জমা ${list.length.toLocaleString('bn-BD')}টি`));
+    head.append(el('span', a.due_on ? 'শেষ তারিখ: ' + a.due_on : 'তারিখ নেই'));
+    const del = el('button', 'মুছুন'); del.type = 'button';
+    del.onclick = async () => { if (confirm('এই অ্যাসাইনমেন্ট ও জমা দেওয়া সব উত্তর মুছবেন?') && await ok(sb.from('assignments').delete().eq('id', a.id))) loadAssignments(); };
+    head.append(del); d.append(head);
+    list.forEach(s => {
+      const p = (P || []).find(x => x.id === s.user_id) || {}, item = el('div', null, 'sub');
+      item.append(el('b', `${p.full_name || '(নাম নেই)'} ${p.phone || ''} ${s.status === 'checked' ? '✓' : ''}`));
+      if (s.answer) item.append(el('p', s.answer, 'pre'));
+      if (/^https:\/\//.test(s.link || '')) { const l = el('a', 'ফাইল খুলুন'); l.href = s.link; l.target = '_blank'; l.rel = 'noopener'; item.append(l); }
+      const fb = el('input'); fb.placeholder = 'মন্তব্য (শিক্ষার্থী দেখবে)'; fb.value = s.feedback || '';
+      const mark = el('button', 'দেখা হয়েছে'); mark.type = 'button';
+      mark.onclick = async () => { if (await ok(sb.from('assignment_submissions').update({ status: 'checked', feedback: fb.value.trim() }).eq('id', s.id))) { say('সংরক্ষণ হয়েছে ✓'); loadAssignments(); } };
+      item.append(fb, mark); d.append(item);
+    });
+    return d;
+  }));
 }
