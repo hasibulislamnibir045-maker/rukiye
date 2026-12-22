@@ -31,7 +31,10 @@ let user, picked, pay = {};
     }
     const ended = b => b.starts_on && new Date(b.starts_on).getTime() + (c.duration_days || 25) * 864e5 < Date.now();
     const mineIn = b => mine.some(m => m.batch_id === b.id);
-    for (const b of (batches || []).filter(x => x.course_id === c.id && (!ended(x) || mineIn(x))).sort((p, q) => (p.starts_on || '').localeCompare(q.starts_on || ''))) {
+    const joined = mine.filter(m => m.course_id === c.id && ['approved', 'completed'].includes(m.status))
+      .sort((p, q) => (q.status === 'approved') - (p.status === 'approved') || (q.created_at || '').localeCompare(p.created_at || ''))[0];
+    if (joined) card.append(await zoomBox(joined));
+    for (const b of (batches || []).filter(x => !joined && x.course_id === c.id && (!ended(x) || mineIn(x))).sort((p, q) => (p.starts_on || '').localeCompare(q.starts_on || ''))) {
       const { data: left } = await sb.rpc('batch_open_seats', { b: b.id });
       const row = el('div', 'row');
       row.append(el('span', null, `${b.name} · শুরু: ${b.starts_on || '—'} · খালি আসন: ${left}`));
@@ -39,11 +42,6 @@ let user, picked, pay = {};
       if (e) {
         row.append(el('b', null, ST[e.status]));
         if (e.status === 'rejected') { const again = el('button', null, 'আবার আবেদন করুন'); again.onclick = () => openForm(c, b); row.append(again); }
-        if (['approved', 'completed'].includes(e.status)) {
-          const { data: L } = await sb.from('batch_links').select('*').eq('batch_id', b.id).maybeSingle();
-          if (L?.zoom_url) { const a = el('a', 'btn fill', 'Zoom ক্লাসে যোগ দিন'); a.href = L.zoom_url; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
-          if (L?.note) row.append(el('small', null, L.note));
-        }
       } else if (left > 0) {
         const btn = el('button', null, 'ভর্তি হোন'); btn.onclick = () => openForm(c, b); row.append(btn);
       } else row.append(el('b', null, 'আসন পূর্ণ'));
@@ -56,6 +54,19 @@ let user, picked, pay = {};
     list.append(card);
   }
 })();
+
+async function zoomBox(e) {
+  const [{ data: L }, { data: next }] = await Promise.all([
+    sb.from('batch_links').select('*').eq('batch_id', e.batch_id).maybeSingle(),
+    sb.from('class_sessions').select('*').eq('batch_id', e.batch_id).neq('status', 'cancelled').gte('starts_at', new Date(Date.now() - 3 * 36e5).toISOString()).order('starts_at').limit(1)]);
+  const box = el('div'), cls = next?.[0], url = cls?.zoom_url || L?.zoom_url;
+  box.append(el('p', null, 'আপনি এই কোর্সে ভর্তি আছেন ✓'));
+  if (cls) box.append(el('p', null, `পরবর্তী ক্লাস: ${cls.title} · ${new Date(cls.starts_at).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' })}`));
+  if (/^https:\/\//.test(url || '')) { const a = el('a', 'btn fill', 'Zoom ক্লাসে যোগ দিন'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; box.append(a); }
+  else box.append(el('p', null, 'ক্লাস শুরু হলে Zoom লিংক এখানে পাবেন।'));
+  if (L?.note) box.append(el('p', 'pre', 'নোট: ' + L.note));
+  return box;
+}
 
 function payInfo() {
   const m = $('m').value, num = m === 'bKash' ? pay.pay_bkash : m === 'Nagad' ? pay.pay_nagad : '';
