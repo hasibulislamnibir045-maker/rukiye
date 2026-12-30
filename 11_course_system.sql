@@ -1,9 +1,9 @@
 -- কোর্সের গ্রুপ লিংক (WhatsApp, Messenger ইত্যাদি) ও অ্যাসাইনমেন্ট।
 -- Supabase SQL Editor-এ একবার run করুন। কোনো ডেটা মুছে না, একাধিকবার run করা যায়।
 
-create or replace function is_enrolled(p_course uuid) returns boolean
+create or replace function is_enrolled(c uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from enrollments where course_id = p_course and user_id = auth.uid() and status in ('approved','completed'))
+  select exists (select 1 from enrollments where enrollments.course_id = c and user_id = auth.uid() and status in ('approved','completed'))
 $$;
 
 create table if not exists course_links (
