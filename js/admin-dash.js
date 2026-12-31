@@ -61,7 +61,7 @@
 
   box.replaceChildren(...[
     h('div', 'banner', h('small', null, new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long' })), h('h2', null, 'আসসালামু আলাইকুম, ' + greet()), h('p', null, 'কোর্স, ক্লাস, রুটিন আর লাইব্রেরি এক জায়গা থেকে।')),
-    failed.length ? h('p', 'err', `কিছু তথ্য আনা যায়নি (${failed.join('; ')})। 10 SQL run করুন।`) : null,
+    failed.length ? h('p', 'err', `কিছু তথ্য আনা যায়নি (${failed.join('; ')})। Supabase SQL Editor-এ 12_access_and_admin.sql run করুন।`) : null,
     waiting ? link('admin-courses.html', 'alertbar', `⏳ ${bn(waiting)}টি ভর্তির আবেদন অনুমোদনের অপেক্ষায় →`) : null,
     h('div', 'kpis', ...cards),
     h('h3', 'sech', 'কোর্স ও ক্লাস'),
